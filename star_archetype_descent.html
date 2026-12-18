@@ -1,0 +1,1900 @@
+<!-- BEGIN app/views/descent/export.html.erb
+--><!DOCTYPE html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8">
+    <title>星座アーキタイプ降臨</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+    <meta name="theme-color" content="#05071a">
+    <style>
+:root {
+  --bg: #0b1026;
+  --bg-elev: #141b3a;
+  --bg-elev-2: #1d2650;
+  --border: #2c3767;
+  --text: #e8ecff;
+  --text-sub: #a5aed6;
+  --muted: #7a84b3;
+  --accent: #f2d27a;
+  --danger: #e2717a;
+  --spring: #f3a6c8;
+  --summer: #7fd4f0;
+  --autumn: #f0b46a;
+  --winter: #b9c8ff;
+  --radius: 10px;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background:
+    radial-gradient(1px 1px at 10% 20%, #fff8 50%, transparent 51%),
+    radial-gradient(1px 1px at 70% 10%, #fff6 50%, transparent 51%),
+    radial-gradient(1px 1px at 40% 60%, #fff5 50%, transparent 51%),
+    radial-gradient(1px 1px at 85% 75%, #fff6 50%, transparent 51%),
+    var(--bg);
+  background-attachment: fixed;
+  color: var(--text);
+  font-family: "Hiragino Sans", "Noto Sans JP", system-ui, sans-serif;
+  line-height: 1.8;
+}
+
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+h1 { font-size: 1.8rem; margin: 0; line-height: 1.3; }
+h2 { font-size: 1.2rem; }
+
+.container { max-width: 960px; margin: 0 auto; padding: 0 20px 48px; }
+
+.header { border-bottom: 1px solid var(--border); background: #0b1026cc; margin-bottom: 28px; }
+.header__inner { display: flex; align-items: center; justify-content: space-between; padding-top: 14px; padding-bottom: 14px; }
+.header__title { color: var(--text); font-weight: 700; font-size: 1.15rem; letter-spacing: .05em; }
+.nav { display: flex; gap: 4px; }
+.nav__link { color: var(--text-sub); padding: 4px 14px; border-radius: 999px; }
+.nav__link:hover { text-decoration: none; background: var(--bg-elev); }
+.nav__link.is-active { color: var(--bg); background: var(--accent); }
+
+.page-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin-bottom: 24px; flex-wrap: wrap; }
+.subtitle { color: var(--text-sub); margin: 4px 0 0; letter-spacing: .05em; }
+.actions { display: flex; gap: 8px; }
+.actions form { margin: 0; }
+
+.muted { color: var(--muted); }
+.strong { font-weight: 700; }
+
+.button {
+  display: inline-block; border: 0; border-radius: 8px; cursor: pointer;
+  background: var(--accent); color: var(--bg); font: inherit; font-weight: 700;
+  padding: 6px 16px; line-height: 1.6;
+}
+.button:hover { text-decoration: none; filter: brightness(1.08); }
+.button--secondary { background: var(--bg-elev-2); color: var(--text); }
+.button--danger { background: transparent; color: var(--danger); border: 1px solid var(--danger); }
+
+.flash { padding: 10px 16px; border-radius: var(--radius); background: var(--bg-elev-2); border-left: 4px solid var(--accent); }
+.flash--alert { border-left-color: var(--danger); }
+
+/* tabs */
+.tabs { display: flex; gap: 6px; margin-bottom: 24px; flex-wrap: wrap; }
+.tabs__item { padding: 4px 18px; border-radius: 999px; border: 1px solid var(--border); color: var(--text-sub); }
+.tabs__item:hover { text-decoration: none; background: var(--bg-elev); }
+.tabs__item.is-active { background: var(--bg-elev-2); color: var(--text); border-color: var(--accent); }
+.tabs__item--spring.is-active { border-color: var(--spring); }
+.tabs__item--summer.is-active { border-color: var(--summer); }
+.tabs__item--autumn.is-active { border-color: var(--autumn); }
+.tabs__item--winter.is-active { border-color: var(--winter); }
+
+/* season */
+.season { margin-bottom: 32px; }
+.season__title { border-left: 4px solid var(--accent); padding-left: 10px; }
+.season--spring .season__title { border-color: var(--spring); }
+.season--summer .season__title { border-color: var(--summer); }
+.season--autumn .season__title { border-color: var(--autumn); }
+.season--winter .season__title { border-color: var(--winter); }
+
+.badge { display: inline-block; padding: 0 12px; border-radius: 999px; font-size: .85rem; font-weight: 700; color: var(--bg); }
+.badge--spring { background: var(--spring); }
+.badge--summer { background: var(--summer); }
+.badge--autumn { background: var(--autumn); }
+.badge--winter { background: var(--winter); }
+
+/* cards */
+.card-list { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
+.card { background: var(--bg-elev); border: 1px solid var(--border); border-radius: var(--radius); }
+.card:hover { border-color: var(--accent); }
+.card__link { display: flex; flex-direction: column; padding: 14px 16px; color: var(--text); }
+.card__link:hover { text-decoration: none; }
+.card__title { font-weight: 700; font-size: 1.1rem; }
+.card__sub { color: var(--text-sub); font-size: .85rem; }
+.card__meta { margin-top: 6px; font-size: .85rem; color: var(--accent); }
+
+/* detail */
+.detail { display: grid; grid-template-columns: 160px 1fr; gap: 0; margin: 0 0 32px; background: var(--bg-elev); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+.detail dt, .detail dd { padding: 14px 18px; border-bottom: 1px solid var(--border); margin: 0; }
+.detail dt { color: var(--text-sub); font-weight: 700; background: var(--bg-elev-2); }
+.detail dd p { margin: 0 0 .6em; }
+.detail dd p:last-child { margin-bottom: 0; }
+.detail dt:last-of-type, .detail dd:last-of-type { border-bottom: 0; }
+.remark { color: var(--accent); }
+@media (max-width: 640px) {
+  .detail { grid-template-columns: 1fr; }
+  .detail dt { border-bottom: 0; padding-bottom: 4px; }
+}
+
+.chips { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; padding: 0; margin: 0; }
+.chip { display: inline-block; padding: 2px 12px; border-radius: 999px; background: var(--bg-elev-2); border: 1px solid var(--border); color: var(--text); }
+.chip--small { font-size: .8rem; padding: 0 8px; margin-right: 4px; }
+.belongs { list-style: none; padding: 0; margin: 6px 0 12px; }
+.belongs li { padding: 2px 0; }
+.shadow { color: var(--text-sub); }
+.season-group + .season-group { margin-top: 8px; }
+
+/* post text */
+.post-text { background: var(--bg-elev); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px 18px; margin-bottom: 24px; }
+.post-text__header { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; margin-bottom: 10px; }
+.post-text__header h2 { margin: 0; }
+.post-text__header .button { margin-left: auto; }
+.post-text textarea { width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 12px; font: inherit; line-height: 1.7; resize: vertical; }
+
+/* table */
+.table { width: 100%; border-collapse: collapse; background: var(--bg-elev); border-radius: var(--radius); overflow: hidden; }
+.table th, .table td { padding: 10px 14px; border-bottom: 1px solid var(--border); text-align: left; }
+.table th { background: var(--bg-elev-2); color: var(--text-sub); font-size: .9rem; }
+
+/* form */
+.form { background: var(--bg-elev); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; margin-top: 20px; }
+.form__row { display: flex; gap: 16px; flex-wrap: wrap; }
+.form__row .field { flex: 1 1 200px; }
+.form__row .field--wide { flex: 3 1 320px; }
+.field { margin-bottom: 16px; border: 0; padding: 0; }
+.field label, .field legend { display: block; font-weight: 700; color: var(--text-sub); margin-bottom: 4px; font-size: .9rem; }
+.field input[type="text"], .field input[type="number"], .field select, .field textarea {
+  width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--border);
+  border-radius: 8px; padding: 8px 10px; font: inherit;
+}
+.field input:focus, .field select:focus, .field textarea:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+.checks { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; margin-bottom: 8px; }
+.checks__label { min-width: 48px; }
+.field .check { display: inline-flex; align-items: center; gap: 4px; font-weight: 400; color: var(--text); margin: 0; }
+.form__actions { display: flex; gap: 8px; }
+.form-errors { border: 1px solid var(--danger); border-radius: 8px; padding: 10px 16px; margin-bottom: 16px; color: var(--danger); }
+.form-errors ul { margin: 0; }
+.field_with_errors { display: contents; }
+.field_with_errors input, .field_with_errors select, .field_with_errors textarea { border-color: var(--danger); }
+
+/* archetype: Pearson attributes / levels */
+.kv { width: 100%; border-collapse: collapse; margin-bottom: 8px; }
+.kv th, .kv td { text-align: left; vertical-align: top; padding: 4px 0; border-bottom: 1px dashed var(--border); }
+.kv th { width: 13em; color: var(--text-sub); font-weight: 700; padding-right: 12px; }
+.kv tr:last-child th, .kv tr:last-child td { border-bottom: 0; }
+.kv td p { margin: 0; }
+.levels { list-style: none; padding: 0; margin: 12px 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; counter-reset: none; }
+.levels__step { position: relative; background: var(--bg-elev-2); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; }
+.levels__step + .levels__step::before { content: "▶"; position: absolute; left: -12px; top: 50%; transform: translate(-50%, -50%); color: var(--accent); font-size: .8rem; }
+.levels__label { display: block; font-size: .8rem; font-weight: 700; color: var(--accent); }
+.levels__step p { margin: 0; }
+@media (max-width: 640px) {
+  .levels { grid-template-columns: 1fr; }
+  .levels__step + .levels__step::before { content: "▼"; left: 50%; top: -6px; }
+}
+.shadow-box { border-left: 3px solid var(--muted); padding: 4px 0 4px 12px; margin-top: 8px; }
+.shadow-box__title { font-size: .85rem; font-weight: 700; color: var(--text-sub); margin: 6px 0 2px !important; }
+.card__gift { font-size: .85rem; color: var(--text); margin-top: 4px; line-height: 1.5; }
+.table-scroll { overflow-x: auto; margin-bottom: 12px; }
+.compare { min-width: 900px; }
+.compare th[scope="row"] { position: sticky; left: 0; background: var(--bg-elev-2); white-space: nowrap; }
+.compare td { vertical-align: top; font-size: .92rem; line-height: 1.6; }
+.compare__en { display: block; font-size: .75rem; font-weight: 400; }
+.field fieldset, fieldset.field { border: 1px solid var(--border); border-radius: 8px; padding: 12px 14px 0; }
+
+/* 星座アーキタイプ降臨（/descent） */
+
+.descent-body {
+  margin: 0;
+  min-height: 100svh;
+  background: radial-gradient(ellipse at 50% 120%, #1c2a66 0%, #0a0f2e 45%, #04061a 100%) fixed;
+  color: #e8ecff;
+  font-family: "Hiragino Sans", "Noto Sans JP", system-ui, sans-serif;
+  line-height: 1.7;
+  overflow-x: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* 背景の星。2層をずらしてまたたかせる */
+.descent-sky, .descent-sky::after {
+  position: fixed; inset: 0; pointer-events: none; z-index: 0;
+  background-image:
+    radial-gradient(1.2px 1.2px at 8% 12%, #fff 50%, transparent 51%),
+    radial-gradient(1px 1px at 22% 38%, #fffc 50%, transparent 51%),
+    radial-gradient(1.4px 1.4px at 35% 8%, #fff 50%, transparent 51%),
+    radial-gradient(1px 1px at 48% 28%, #fff9 50%, transparent 51%),
+    radial-gradient(1.2px 1.2px at 63% 16%, #fff 50%, transparent 51%),
+    radial-gradient(1px 1px at 77% 42%, #fffb 50%, transparent 51%),
+    radial-gradient(1.4px 1.4px at 91% 9%, #fff 50%, transparent 51%),
+    radial-gradient(1px 1px at 14% 64%, #fff8 50%, transparent 51%),
+    radial-gradient(1px 1px at 86% 70%, #fff8 50%, transparent 51%),
+    radial-gradient(1.2px 1.2px at 56% 54%, #fffa 50%, transparent 51%);
+}
+.descent-sky::after {
+  content: "";
+  transform: translate(37px, 53px) scale(1.3);
+  opacity: .6;
+  animation: descent-twinkle 4s ease-in-out infinite alternate;
+}
+@keyframes descent-twinkle { from { opacity: .15; } to { opacity: .7; } }
+
+.descent-bar {
+  position: relative; z-index: 2;
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 12px 20px; max-width: 960px; margin: 0 auto;
+}
+.descent-bar a { text-decoration: none; }
+.descent-bar__title { color: #f2d27a; font-weight: 700; letter-spacing: .08em; }
+
+.descent-page {
+  position: relative; z-index: 1;
+  max-width: 960px; margin: 0 auto; padding: 0 20px 56px;
+}
+
+.descent-hero { display: grid; justify-items: center; gap: 4px; padding: 8px 0 20px; }
+.descent-hero--small .avatar { width: 84px; }
+.descent-hero__speech {
+  position: relative; margin: 0 0 8px;
+  padding: 8px 18px; border-radius: 999px;
+  background: #ffffff14; border: 1px solid #ffffff2a;
+  font-size: .95rem; text-align: center;
+}
+.descent-hero__speech::after {
+  content: ""; position: absolute; left: 50%; bottom: -7px; width: 12px; height: 12px;
+  background: inherit; border: inherit; border-top: 0; border-left: 0;
+  transform: translateX(-50%) rotate(45deg); backdrop-filter: blur(2px);
+}
+
+.descent-heading { font-size: 1.3rem; margin: 0 0 14px; display: flex; align-items: center; gap: 10px; }
+.descent-heading__glyph {
+  display: inline-grid; place-items: center; width: 36px; height: 36px; border-radius: 50%;
+  color: #05071a; background: var(--arc); box-shadow: 0 0 18px var(--arc);
+  font-size: 1.05rem;
+}
+.descent-heading-row { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 8px; }
+.descent-lead { color: #a5aed6; margin: -4px 0 18px; }
+.descent-back { color: #a5aed6; font-size: .9rem; text-decoration: none; }
+.descent-back:hover { color: #fff; }
+
+/* ---- アバター ---- */
+.avatar { position: relative; width: 110px; margin: 0 auto; }
+.avatar__figure { position: relative; display: block; width: 100%; height: auto; overflow: visible; }
+.avatar__aura {
+  position: absolute; left: 50%; top: 52%; width: 220%; aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(circle, color-mix(in srgb, var(--arc, #f2d27a) 55%, transparent) 0%, transparent 62%);
+  opacity: .35; transition: opacity .6s, transform .6s;
+  pointer-events: none;
+}
+.avatar__shadow { fill: #00000066; }
+.avatar__robe { fill: #34447f; stroke: #8fa2e6; stroke-width: 1.5; transition: fill .6s; }
+.avatar__sash { fill: #f2d27a; opacity: .85; }
+.avatar__arm { fill: none; stroke: #8fa2e6; stroke-width: 7; stroke-linecap: round; }
+.avatar__head { fill: #ffe3c9; }
+.avatar__hair { fill: #2a2350; }
+.avatar__eye { fill: #2a2350; }
+.avatar__mouth { fill: none; stroke: #b0574f; stroke-width: 2; stroke-linecap: round; }
+.avatar__cheek { fill: #ff9aa2; opacity: .45; }
+.avatar__figure { animation: avatar-breathe 3.2s ease-in-out infinite; transform-origin: 50% 100%; }
+@keyframes avatar-breathe { 50% { transform: translateY(-2px) scaleY(1.01); } }
+
+/* ---- 元型一覧 ---- */
+.arc-grid, .con-grid { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.arc-grid { grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); }
+.arc-card {
+  display: grid; justify-items: center; gap: 2px; padding: 16px 8px 12px;
+  border-radius: 14px; background: #ffffff0d; border: 1px solid #ffffff1f;
+  color: #e8ecff; text-decoration: none; text-align: center;
+  transition: transform .2s, border-color .2s, background .2s, box-shadow .2s;
+}
+a.arc-card:hover, a.arc-card:focus-visible {
+  text-decoration: none;
+  transform: translateY(-3px); border-color: var(--arc); background: #ffffff16;
+  box-shadow: 0 6px 24px color-mix(in srgb, var(--arc) 35%, transparent); outline: none;
+}
+.arc-card.is-disabled { opacity: .4; }
+.arc-card__glyph {
+  display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; margin-bottom: 6px;
+  font-size: 1.5rem; font-weight: 700; color: #05071a; background: var(--arc);
+  box-shadow: 0 0 22px color-mix(in srgb, var(--arc) 70%, transparent);
+}
+.arc-card__name { font-weight: 700; font-size: 1.05rem; }
+.arc-card__en { color: #a5aed6; font-size: .75rem; letter-spacing: .06em; }
+.arc-card__count { color: var(--arc); font-size: .8rem; }
+
+/* ---- 星座一覧 ---- */
+.con-grid { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
+.con-card {
+  display: grid; gap: 2px; padding: 12px 14px 14px; height: 100%;
+  border-radius: 14px; background: #ffffff0d; border: 1px solid #ffffff1f;
+  color: #e8ecff; text-decoration: none; transition: transform .2s, border-color .2s, background .2s;
+}
+.con-card:hover, .con-card:focus-visible { text-decoration: none; transform: translateY(-3px); border-color: var(--arc); background: #ffffff16; outline: none; }
+.con-card__shape { width: 100%; height: 130px; margin-bottom: 4px; }
+.con-card__name { font-weight: 700; font-size: 1.05rem; }
+.con-card__meta { color: #a5aed6; font-size: .78rem; }
+.con-card__note { color: var(--arc); font-size: .85rem; }
+
+/* ---- 星座の形 ---- */
+.shape { display: block; overflow: visible; }
+.shape__lines line {
+  stroke: color-mix(in srgb, var(--arc, #9fb4ff) 45%, #c8d4ff); stroke-width: .55; stroke-linecap: round; opacity: .75;
+}
+.shape__star { fill: #fff; filter: drop-shadow(0 0 1.2px #fff); }
+.shape__glow { fill: color-mix(in srgb, var(--arc, #fff) 40%, #fff); opacity: .18; }
+
+/* ---- 降臨のステージ ---- */
+.stage { position: relative; z-index: 1; }
+/* 着地で揺れる部分。閃光（.stage__flash）は画面全体を覆うよう、揺れる要素の外に置く */
+.stage__quake {
+  position: relative;
+  max-width: 720px; margin: 0 auto; padding: 0 16px;
+  min-height: calc(100svh - 52px);
+  display: grid; grid-template-rows: auto 1fr auto;
+}
+.stage__top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.stage__title { margin: 0; font-size: 1.4rem; letter-spacing: .08em; }
+
+.stage__sky {
+  position: relative; display: grid; place-items: center;
+  margin: 4px auto 0; padding: 0; width: min(100%, 52svh); aspect-ratio: 1; align-self: center;
+  background: none; border: 0; border-radius: 50%; color: inherit; font: inherit; cursor: pointer;
+}
+.stage__sky:focus-visible { outline: 2px dashed var(--arc); outline-offset: 6px; }
+.stage__sky .shape { width: 100%; height: 100%; transform-origin: 50% 50%; }
+.stage__sky .shape__lines line {
+  stroke-dasharray: 1; stroke-dashoffset: 1;
+  animation: shape-draw 1.4s .3s ease-out forwards;
+}
+.stage__sky .shape__star {
+  opacity: 0;
+  animation: star-appear .5s calc(var(--i) * 60ms) ease-out forwards, star-twinkle 2.4s calc(1s + var(--i) * 170ms) ease-in-out infinite;
+}
+@keyframes shape-draw { to { stroke-dashoffset: 0; } }
+@keyframes star-appear { from { opacity: 0; transform: scale(.2); } to { opacity: 1; transform: scale(1); } }
+@keyframes star-twinkle { 50% { opacity: .55; } }
+.stage__sky .shape__star { transform-box: fill-box; transform-origin: center; }
+.stage__sky:hover .shape__lines line { opacity: 1; }
+
+.stage__hint {
+  position: absolute; bottom: 2%; left: 50%; transform: translateX(-50%);
+  padding: 4px 14px; border-radius: 999px; white-space: nowrap;
+  border: 1px solid color-mix(in srgb, var(--arc) 60%, transparent); color: var(--arc); font-size: .85rem;
+  animation: hint-pulse 1.6s 1.6s ease-in-out infinite both;
+}
+@keyframes hint-pulse { 0%, 100% { opacity: .4; } 50% { opacity: 1; } }
+
+.stage__ground { position: relative; height: 210px; display: grid; align-items: end; padding-bottom: 14px; }
+.stage__ground .avatar { width: 112px; z-index: 2; }
+
+/* 光の柱：画面上端からアバターまで */
+.stage__beam {
+  position: absolute; left: 50%; top: -60px; bottom: 30px; width: 90px; z-index: 1;
+  transform: translateX(-50%) scaleY(0); transform-origin: top;
+  background: linear-gradient(to bottom, transparent, color-mix(in srgb, var(--arc) 55%, transparent) 30%, color-mix(in srgb, var(--arc) 80%, #fff) 100%);
+  filter: blur(6px); opacity: 0; pointer-events: none;
+}
+
+/* 紋章：アバターの頭上に落ちてくる */
+.stage__emblem {
+  position: absolute; left: 50%; bottom: 168px; z-index: 3;
+  width: 96px; height: 96px; margin-left: -48px;
+  display: grid; place-items: center; border-radius: 50%;
+  background: radial-gradient(circle, #fff 0%, var(--arc) 55%, color-mix(in srgb, var(--arc) 30%, transparent) 72%, transparent 73%);
+  box-shadow: 0 0 40px 10px color-mix(in srgb, var(--arc) 60%, transparent);
+  opacity: 0; pointer-events: none;
+}
+.stage__emblem-glyph { font-size: 2.6rem; font-weight: 900; color: #05071a; text-shadow: 0 0 6px #fff; }
+
+.stage__ring {
+  position: absolute; left: 50%; bottom: 14px; width: 120px; height: 34px; margin-left: -60px; z-index: 1;
+  border-radius: 50%; border: 3px solid var(--arc);
+  box-shadow: 0 0 20px var(--arc), inset 0 0 12px var(--arc);
+  opacity: 0; pointer-events: none;
+}
+
+.stage__flash {
+  position: fixed; inset: 0; z-index: 5; pointer-events: none; opacity: 0;
+  background: radial-gradient(circle at 50% 80%, #fff 0%, color-mix(in srgb, var(--arc) 60%, #fff) 40%, transparent 80%);
+}
+
+/* 1. タメ：星座の輝きがだんだん強まって震え、最後に光の点に縮んで天へ（7.0 秒） */
+.stage.is-charging .stage__hint { opacity: 0; animation: none; transition: opacity .2s; }
+.stage.is-charging .stage__sky .shape { animation: shape-charge var(--charge-ms, 1.7s) linear forwards; }
+.stage.is-charging .stage__sky .shape__lines line { stroke: var(--arc); opacity: 1; stroke-width: 1; stroke-dashoffset: 0; }
+@keyframes shape-charge {
+  0%   { transform: scale(1); filter: drop-shadow(0 0 0 var(--arc)); animation-timing-function: ease-out; }
+  20%  { transform: scale(1.05); filter: drop-shadow(0 0 4px var(--arc)) brightness(1.4); animation-timing-function: ease-in-out; }
+  32%  { transform: scale(1.02); filter: drop-shadow(0 0 3px var(--arc)) brightness(1.3); animation-timing-function: ease-in-out; }
+  46%  { transform: scale(1.08); filter: drop-shadow(0 0 7px var(--arc)) brightness(1.8); }
+  52%  { transform: translate(-1px, 1px) scale(1.09); }
+  56%  { transform: translate(1.5px, -1px) scale(1.1); }
+  60%  { transform: translate(-1.5px, -1px) scale(1.11); filter: drop-shadow(0 0 9px var(--arc)) brightness(2.1); }
+  64%  { transform: translate(2px, 1px) scale(1.12); }
+  68%  { transform: translate(-2px, 0) scale(1.13); }
+  72%  { transform: translate(1px, -1px) scale(1.14); filter: drop-shadow(0 0 11px var(--arc)) brightness(2.4); animation-timing-function: cubic-bezier(.5, 0, .9, .4); }
+  100% { transform: translateY(-70%) scale(.04); opacity: 0; filter: drop-shadow(0 0 12px var(--arc)) brightness(3); }
+}
+
+/* 2. 光の柱が伸び、紋章が落ちる */
+.stage.is-falling .stage__beam { animation: beam-down var(--fall-ms, .38s) cubic-bezier(.6, 0, 1, .5) forwards; }
+.stage.is-falling .stage__emblem { animation: emblem-fall var(--fall-ms, .38s) cubic-bezier(.55, 0, 1, .45) forwards; }
+@keyframes beam-down { to { transform: translateX(-50%) scaleY(1); opacity: 1; } }
+@keyframes emblem-fall {
+  from { transform: translateY(-110svh) scale(1.5); opacity: 1; }
+  to   { transform: translateY(0) scale(1); opacity: 1; }
+}
+
+/* 3. 着地：揺れ・閃光・衝撃波。紋章は頭上の光輪になる */
+.stage.is-landed .stage__quake { animation: stage-shake .45s cubic-bezier(.36, .07, .19, .97); }
+.stage.is-landed .stage__flash { animation: flash .5s ease-out; }
+.stage.is-landed .stage__ring { animation: ring 0.9s ease-out forwards; }
+.stage.is-landed .stage__ring--late { animation-delay: .15s; }
+.stage.is-landed .stage__beam { opacity: 1; transform: translateX(-50%) scaleY(1); animation: beam-rest 2.6s ease-in-out .3s infinite alternate; }
+.stage.is-landed .stage__emblem {
+  opacity: 1;
+  animation: emblem-settle .7s cubic-bezier(.2, 1.6, .4, 1) forwards, emblem-float 2.6s .7s ease-in-out infinite;
+}
+.stage.is-landed .avatar__aura { opacity: 1; transform: translate(-50%, -50%) scale(1.25); animation: aura-pulse 2.2s .5s ease-in-out infinite; }
+.stage.is-landed .avatar__robe { fill: color-mix(in srgb, var(--arc) 45%, #2c3a75); stroke: var(--arc); }
+.stage.is-landed .avatar__arm { stroke: var(--arc); }
+.stage.is-landed .avatar__figure { animation: avatar-impact .5s ease-out, avatar-breathe 3.2s .5s ease-in-out infinite; }
+
+@keyframes stage-shake {
+  10%, 90% { transform: translate(-2px, 1px); }
+  20%, 80% { transform: translate(4px, -3px); }
+  30%, 50%, 70% { transform: translate(-7px, 4px); }
+  40%, 60% { transform: translate(7px, -4px); }
+}
+@keyframes flash { 0% { opacity: 0; } 15% { opacity: .9; } 100% { opacity: 0; } }
+@keyframes ring { from { transform: scale(.3); opacity: 1; } to { transform: scale(5); opacity: 0; } }
+@keyframes beam-rest { from { opacity: .35; } to { opacity: .6; } }
+@keyframes emblem-settle {
+  0%   { transform: translateY(0) scale(1.25, .7); }
+  100% { transform: translateY(-14px) scale(.62); }
+}
+@keyframes emblem-float { 0%, 100% { transform: translateY(-14px) scale(.62); } 50% { transform: translateY(-22px) scale(.62); } }
+@keyframes aura-pulse { 50% { transform: translate(-50%, -50%) scale(1.4); } }
+@keyframes avatar-impact { 0% { transform: scale(1.06, .84); } 60% { transform: scale(.97, 1.05); } 100% { transform: none; } }
+
+/* 4. 降臨した元型の説明 */
+.revelation {
+  position: absolute; left: 50%; top: 64px; z-index: 4;
+  width: min(92%, 440px); transform: translateX(-50%);
+  padding: 22px 22px 18px; border-radius: 18px; text-align: center;
+  background: #070b26e6; border: 1px solid color-mix(in srgb, var(--arc) 60%, transparent);
+  box-shadow: 0 0 40px color-mix(in srgb, var(--arc) 30%, transparent);
+  backdrop-filter: blur(6px);
+  animation: reveal .6s cubic-bezier(.2, .9, .3, 1.2) both;
+}
+.revelation[hidden] { display: none; }
+.revelation { max-height: calc(100svh - 140px); overflow-y: auto; overscroll-behavior: contain; }
+.revelation__detail { margin: -4px 0 16px; text-align: left; animation: detail-open .35s ease-out both; }
+.revelation__detail[hidden] { display: none; }
+@keyframes detail-open { from { opacity: 0; transform: translateY(-6px); } }
+.revelation__detail-title {
+  margin: 0 0 8px; padding-top: 12px; border-top: 1px solid color-mix(in srgb, var(--arc) 35%, transparent);
+  font-size: .95rem; color: var(--arc); letter-spacing: .08em;
+}
+.revelation__detail dd span { display: block; white-space: pre-line; }
+.revelation__text p { margin: 0 0 .6em; line-height: 1.85; }
+.revelation__season {
+  display: inline-block !important; margin-bottom: 2px; padding: 0 10px; border-radius: 999px;
+  font-size: .8rem; font-weight: 700; color: #05071a; background: var(--arc);
+}
+@keyframes reveal { from { opacity: 0; transform: translateX(-50%) translateY(16px) scale(.96); } }
+.revelation__from { margin: 0; color: #a5aed6; letter-spacing: .1em; font-size: .9rem; }
+.revelation__name {
+  margin: 2px 0 0; font-size: 2.4rem; line-height: 1.2; color: var(--arc);
+  text-shadow: 0 0 18px color-mix(in srgb, var(--arc) 70%, transparent); letter-spacing: .1em;
+}
+.revelation__en { display: block; font-size: .8rem; letter-spacing: .25em; color: #e8ecff; text-shadow: none; opacity: .7; }
+.revelation__catch { margin: 4px 0 14px; font-weight: 700; letter-spacing: .1em; }
+.revelation__list { margin: 0 0 16px; text-align: left; display: grid; gap: 8px; }
+.revelation__list div { padding: 8px 12px; border-radius: 10px; background: #ffffff0d; }
+.revelation__list dt { color: var(--arc); font-size: .78rem; }
+.revelation__list dd { margin: 0; font-size: .92rem; }
+.revelation__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.revelation__button:hover { text-decoration: none; filter: brightness(1.1); }
+.revelation__button {
+  border: 0; border-radius: 999px; padding: 7px 18px; cursor: pointer;
+  font: inherit; font-weight: 700; font-size: .9rem; text-decoration: none;
+  background: var(--arc); color: #05071a;
+}
+.revelation__button--ghost { background: transparent; color: var(--arc); border: 1px solid var(--arc); }
+
+@media (max-height: 640px) {
+  .stage__ground { height: 170px; }
+  .stage__ground .avatar { width: 88px; }
+  .stage__emblem { bottom: 128px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .descent-sky::after, .avatar__figure, .stage__hint { animation: none !important; }
+  .stage__sky .shape__lines line { animation: none; stroke-dashoffset: 0; }
+  .stage__sky .shape__star { animation: none; opacity: 1; }
+  .stage.is-charging .stage__sky .shape { animation: none; opacity: 0; transition: opacity .3s; }
+  .stage.is-falling .stage__beam, .stage.is-falling .stage__emblem { animation: none; }
+  .stage.is-landed, .stage.is-landed * { animation: none !important; }
+  .stage.is-landed .stage__beam { opacity: .5; }
+  .stage.is-landed .stage__emblem { opacity: 1; transform: translateY(-14px) scale(.62); }
+}
+
+/* ---- 元型とは（初期画面の説明とモーダル） ---- */
+.about-arc {
+  margin: 0 0 22px; padding: 16px 18px; border-radius: 16px;
+  background: #ffffff0d; border: 1px solid #ffffff22;
+}
+.about-arc__title { margin: 0 0 6px; font-size: 1rem; color: #ffe9a8; }
+.about-arc__lead { margin: 0 0 12px; color: #d4d9f2; line-height: 1.8; font-size: .92rem; }
+.about-arc__open {
+  font: inherit; font-size: .85rem; cursor: pointer;
+  padding: 6px 16px; border-radius: 999px;
+  color: #ffe9a8; background: transparent; border: 1px solid #ffe9a880;
+}
+.about-arc__open:hover { background: #ffe9a81a; }
+.about-arc__dialog {
+  width: min(92vw, 560px); max-height: min(86svh, 720px); padding: 0;
+  display: none; flex-direction: column;
+  color: #e8ebff; background: #0b0f2ef2; border: 1px solid #ffe9a855; border-radius: 18px;
+  box-shadow: 0 0 40px #ffe9a833, 0 20px 60px #000a;
+}
+.about-arc__dialog[open] { display: flex; animation: about-open .3s ease-out both; }
+.about-arc__dialog::backdrop { background: #02030dcc; backdrop-filter: blur(3px); }
+@keyframes about-open { from { opacity: 0; transform: translateY(12px) scale(.98); } }
+.about-arc__body { overflow-y: auto; overscroll-behavior: contain; padding: 22px 22px 8px; line-height: 1.85; font-size: .93rem; }
+.about-arc__dialog-title { margin: 0 0 12px; font-size: 1.15rem; color: #ffe9a8; text-align: center; }
+.about-arc__body h3 { margin: 18px 0 4px; font-size: .95rem; color: #ffe9a8; }
+.about-arc__body p { margin: 0; color: #d4d9f2; }
+.about-arc__stages { margin: 10px 0 0; display: grid; gap: 6px; }
+.about-arc__stages div { display: grid; grid-template-columns: 3.5em 1fr; gap: 8px; padding: 8px 10px; border-radius: 10px; background: #ffffff0d; }
+.about-arc__stages dt { color: #ffe9a8; font-weight: 700; }
+.about-arc__stages dd { margin: 0; color: #d4d9f2; }
+.about-arc__actions { padding: 12px 22px 18px; display: flex; justify-content: center; border-top: 1px solid #ffffff1a; }
+.about-arc__close { --arc: #ffe9a8; }
+@media (prefers-reduced-motion: reduce) { .about-arc__dialog[open] { animation: none; } }
+
+    </style>
+  </head>
+
+  <body class="descent-body">
+    <div class="descent-sky" aria-hidden="true"></div>
+    <header class="descent-bar">
+      <a href="#/" class="descent-bar__title">星座アーキタイプ降臨</a>
+    </header>
+    <div id="app"></div>
+
+    <template id="avatar"><!-- BEGIN app/views/descent/_avatar.html.erb
+--><div class="avatar">
+  <div class="avatar__aura" aria-hidden="true"></div>
+  <svg class="avatar__figure" viewBox="0 0 120 170" role="img" aria-label="あなたのアバター">
+    <ellipse class="avatar__shadow" cx="60" cy="162" rx="34" ry="6"/>
+    <path class="avatar__robe" d="M60 70 C40 70 30 82 26 100 L16 158 Q60 166 104 158 L94 100 C90 82 80 70 60 70 Z"/>
+    <path class="avatar__sash" d="M38 96 Q60 108 82 96 L84 104 Q60 116 36 104 Z"/>
+    <path class="avatar__arm" d="M30 92 Q18 112 24 130"/>
+    <path class="avatar__arm" d="M90 92 Q102 112 96 130"/>
+    <circle class="avatar__head" cx="60" cy="44" r="24"/>
+    <path class="avatar__hair" d="M36 44 C34 22 50 14 62 16 C78 17 88 28 84 46 C80 34 70 28 60 30 C50 30 40 36 36 44 Z"/>
+    <ellipse class="avatar__eye" cx="51" cy="44" rx="2.6" ry="3.4"/>
+    <ellipse class="avatar__eye" cx="69" cy="44" rx="2.6" ry="3.4"/>
+    <path class="avatar__mouth" d="M55 56 Q60 59 65 56"/>
+    <circle class="avatar__cheek" cx="45" cy="53" r="3.5"/>
+    <circle class="avatar__cheek" cx="75" cy="53" r="3.5"/>
+  </svg>
+</div>
+<!-- END app/views/descent/_avatar.html.erb --></template>
+    <template id="about"><!-- BEGIN app/views/descent/_about.html.erb
+--><section class="about-arc" data-controller="dialog" data-action="turbo:before-cache@document->dialog#close">
+  <h2 class="about-arc__title">元型（アーキタイプ）とは</h2>
+  <p class="about-arc__lead">時代や文化をこえて、人の心と物語にくり返しあらわれる「ふるまいの型」のこと。ここでは、キャロル・S・ピアソンが示した12の元型を、星座に重ねて呼び出します。</p>
+  <button type="button" class="about-arc__open" aria-haspopup="dialog" data-action="dialog#open">くわしく</button>
+
+  <dialog class="about-arc__dialog" aria-labelledby="about-arc-title" data-dialog-target="dialog" data-action="click->dialog#backdrop">
+    <div class="about-arc__body">
+      <h2 class="about-arc__dialog-title" id="about-arc-title">元型（アーキタイプ）とは</h2>
+
+      <h3>心の奥にある「型」</h3>
+      <p>元型は、心理学者カール・グスタフ・ユングが唱えた考え方です。母、英雄、賢い老人、いたずら者——国も時代もちがう神話や昔話、夢のなかに、よく似た人物やテーマがくり返しあらわれます。ユングはその源を、一人ひとりの経験をこえて人類が共有する心の層（集合的無意識）に見いだし、そこにある型を「元型」と呼びました。元型そのものは目に見えず、物語や人の生き方を通して姿をあらわします。</p>
+
+      <h3>ピアソンの12元型と英雄の旅</h3>
+      <p>キャロル・S・ピアソンは、ユングの考えを人生という「英雄の旅」に結びつけ、12の元型に整理しました。旅は3つの段階に分けられます。</p>
+      <dl class="about-arc__stages">
+        <div><dt>準備</dt><dd>幼子・孤児・戦士・援助者 — 世界に出ていくための力を身につける</dd></div>
+        <div><dt>旅</dt><dd>探求者・破壊者・求愛者・創造者 — 本当の自分を探し、古い自分を手放し、生み出す</dd></div>
+        <div><dt>帰還</dt><dd>統治者・魔術師・賢者・道化師 — 旅で得たものを、自分と周りのために活かす</dd></div>
+      </dl>
+
+      <h3>元型は誰の中にもある</h3>
+      <p>どれか一つが「本当の自分」というわけではありません。12の元型はすべて誰の中にも眠っていて、人生の時期や置かれた状況によって、目覚めて強くはたらく元型が入れかわります。それぞれの元型には、その人を支える贈り物（ギフト）と、行きすぎたときにあらわれる影の面があります。</p>
+
+      <h3>星座と元型</h3>
+      <p>星座にも、古くから語り継がれてきた物語があります。このアプリでは、星座の神話や印象を元型に重ねています。星座にタッチすると、その元型があなたに降りてきます。降りてきた元型は、いまのあなたに必要な力を考えるきっかけとして受け取ってください。</p>
+    </div>
+    <div class="about-arc__actions">
+      <button type="button" class="revelation__button about-arc__close" data-action="dialog#close" autofocus>閉じる</button>
+    </div>
+  </dialog>
+</section>
+<!-- END app/views/descent/_about.html.erb --></template>
+      <template id="shape-ursa-major"><!-- BEGIN app/views/descent/_shape.html.erb
+--><svg class="shape " viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+  <g class="shape__lines">
+      <line x1="82.38" y1="31.78" x2="88.0" y2="47.39" pathLength="1"/>
+      <line x1="88.0" y1="47.39" x2="67.16" y2="59.99" pathLength="1"/>
+      <line x1="67.16" y1="59.99" x2="57.16" y2="50.55" pathLength="1"/>
+      <line x1="57.16" y1="50.55" x2="82.38" y2="31.78" pathLength="1"/>
+      <line x1="57.16" y1="50.55" x2="40.91" y2="53.14" pathLength="1"/>
+      <line x1="40.91" y1="53.14" x2="27.57" y2="54.16" pathLength="1"/>
+      <line x1="27.57" y1="54.16" x2="12.0" y2="68.22" pathLength="1"/>
+  </g>
+  <g class="shape__stars">
+      
+      <circle class="shape__star" cx="82.38" cy="31.78" r="2.41" style="--i: 0"/>
+      
+      <circle class="shape__star" cx="88.0" cy="47.39" r="2.08" style="--i: 1"/>
+      
+      <circle class="shape__star" cx="67.16" cy="59.99" r="2.08" style="--i: 2"/>
+      
+      <circle class="shape__star" cx="57.16" cy="50.55" r="1.59" style="--i: 3"/>
+      
+      <circle class="shape__star" cx="40.91" cy="53.14" r="2.41" style="--i: 4"/>
+      
+      <circle class="shape__star" cx="27.57" cy="54.16" r="2.19" style="--i: 5"/>
+      
+      <circle class="shape__star" cx="12.0" cy="68.22" r="2.36" style="--i: 6"/>
+  </g>
+</svg>
+<!-- END app/views/descent/_shape.html.erb --></template>
+      <template id="shape-ursa-minor"><!-- BEGIN app/views/descent/_shape.html.erb
+--><svg class="shape " viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+  <g class="shape__lines">
+      <line x1="45.67" y1="12.0" x2="40.43" y2="27.42" pathLength="1"/>
+      <line x1="40.43" y1="27.42" x2="38.33" y2="46.17" pathLength="1"/>
+      <line x1="38.33" y1="46.17" x2="46.98" y2="64.25" pathLength="1"/>
+      <line x1="46.98" y1="64.25" x2="61.67" y2="77.22" pathLength="1"/>
+      <line x1="61.67" y1="77.22" x2="54.52" y2="88.0" pathLength="1"/>
+      <line x1="54.52" y1="88.0" x2="38.79" y2="71.98" pathLength="1"/>
+      <line x1="38.79" y1="71.98" x2="46.98" y2="64.25" pathLength="1"/>
+  </g>
+  <g class="shape__stars">
+      
+      <circle class="shape__star" cx="45.67" cy="12.0" r="2.3" style="--i: 0"/>
+      
+      <circle class="shape__star" cx="40.43" cy="27.42" r="0.98" style="--i: 1"/>
+      
+      <circle class="shape__star" cx="38.33" cy="46.17" r="1.09" style="--i: 2"/>
+      
+      <circle class="shape__star" cx="46.98" cy="64.25" r="1.03" style="--i: 3"/>
+      
+      <circle class="shape__star" cx="61.67" cy="77.22" r="2.24" style="--i: 4"/>
+      
+      <circle class="shape__star" cx="54.52" cy="88.0" r="1.75" style="--i: 5"/>
+      
+      <circle class="shape__star" cx="38.79" cy="71.98" r="0.9" style="--i: 6"/>
+  </g>
+</svg>
+<!-- END app/views/descent/_shape.html.erb --></template>
+      <template id="shape-leo"><!-- BEGIN app/views/descent/_shape.html.erb
+--><svg class="shape " viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+  <g class="shape__lines">
+      <line x1="75.73" y1="68.19" x2="75.93" y2="55.87" pathLength="1"/>
+      <line x1="75.93" y1="55.87" x2="68.09" y2="48.29" pathLength="1"/>
+      <line x1="68.09" y1="48.29" x2="69.84" y2="39.15" pathLength="1"/>
+      <line x1="69.84" y1="39.15" x2="83.53" y2="31.81" pathLength="1"/>
+      <line x1="83.53" y1="31.81" x2="88.0" y2="37.26" pathLength="1"/>
+      <line x1="68.09" y1="48.29" x2="35.76" y2="45.83" pathLength="1"/>
+      <line x1="35.76" y1="45.83" x2="12.0" y2="59.63" pathLength="1"/>
+      <line x1="12.0" y1="59.63" x2="34.88" y2="58.87" pathLength="1"/>
+      <line x1="34.88" y1="58.87" x2="75.73" y2="68.19" pathLength="1"/>
+  </g>
+  <g class="shape__stars">
+      
+      <circle class="shape__star" cx="75.73" cy="68.19" r="2.63" style="--i: 0"/>
+      
+      <circle class="shape__star" cx="75.93" cy="55.87" r="1.47" style="--i: 1"/>
+      
+      <circle class="shape__star" cx="68.09" cy="48.29" r="2.3" style="--i: 2"/>
+      
+      <circle class="shape__star" cx="69.84" cy="39.15" r="1.53" style="--i: 3"/>
+      
+      <circle class="shape__star" cx="83.53" cy="31.81" r="1.26" style="--i: 4"/>
+      
+      <circle class="shape__star" cx="88.0" cy="37.26" r="1.75" style="--i: 5"/>
+      
+      <circle class="shape__star" cx="35.76" cy="45.83" r="1.97" style="--i: 6"/>
+      
+      <circle class="shape__star" cx="12.0" cy="59.63" r="2.24" style="--i: 7"/>
+      
+      <circle class="shape__star" cx="34.88" cy="58.87" r="1.59" style="--i: 8"/>
+  </g>
+</svg>
+<!-- END app/views/descent/_shape.html.erb --></template>
+      <template id="shape-virgo"><!-- BEGIN app/views/descent/_shape.html.erb
+--><svg class="shape " viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+  <g class="shape__lines">
+      <line x1="88.0" y1="46.72" x2="74.41" y2="51.08" pathLength="1"/>
+      <line x1="74.41" y1="51.08" x2="64.88" y2="52.38" pathLength="1"/>
+      <line x1="64.88" y1="52.38" x2="58.96" y2="44.16" pathLength="1"/>
+      <line x1="58.96" y1="44.16" x2="56.19" y2="31.13" pathLength="1"/>
+      <line x1="64.88" y1="52.38" x2="52.89" y2="59.23" pathLength="1"/>
+      <line x1="52.89" y1="59.23" x2="46.5" y2="68.87" pathLength="1"/>
+      <line x1="58.96" y1="44.16" x2="42.48" y2="50.93" pathLength="1"/>
+      <line x1="42.48" y1="50.93" x2="46.5" y2="68.87" pathLength="1"/>
+      <line x1="42.48" y1="50.93" x2="30.9" y2="47.26" pathLength="1"/>
+      <line x1="46.5" y1="68.87" x2="24.6" y2="60.37" pathLength="1"/>
+      <line x1="24.6" y1="60.37" x2="12.0" y2="60.15" pathLength="1"/>
+  </g>
+  <g class="shape__stars">
+      
+      <circle class="shape__star" cx="88.0" cy="46.72" r="1.42" style="--i: 0"/>
+      
+      <circle class="shape__star" cx="74.41" cy="51.08" r="1.26" style="--i: 1"/>
+      
+      <circle class="shape__star" cx="64.88" cy="52.38" r="1.91" style="--i: 2"/>
+      
+      <circle class="shape__star" cx="58.96" cy="44.16" r="1.53" style="--i: 3"/>
+      
+      <circle class="shape__star" cx="56.19" cy="31.13" r="1.86" style="--i: 4"/>
+      
+      <circle class="shape__star" cx="52.89" cy="59.23" r="0.98" style="--i: 5"/>
+      
+      <circle class="shape__star" cx="46.5" cy="68.87" r="2.85" style="--i: 6"/>
+      
+      <circle class="shape__star" cx="42.48" cy="50.93" r="1.53" style="--i: 7"/>
+      
+      <circle class="shape__star" cx="30.9" cy="47.26" r="1.03" style="--i: 8"/>
+      
+      <circle class="shape__star" cx="24.6" cy="60.37" r="1.15" style="--i: 9"/>
+      
+      <circle class="shape__star" cx="12.0" cy="60.15" r="1.26" style="--i: 10"/>
+  </g>
+</svg>
+<!-- END app/views/descent/_shape.html.erb --></template>
+      <template id="shape-libra"><!-- BEGIN app/views/descent/_shape.html.erb
+--><svg class="shape " viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+  <g class="shape__lines">
+      <line x1="57.88" y1="71.13" x2="70.49" y2="37.43" pathLength="1"/>
+      <line x1="70.49" y1="37.43" x2="47.38" y2="12.0" pathLength="1"/>
+      <line x1="47.38" y1="12.0" x2="30.74" y2="32.4" pathLength="1"/>
+      <line x1="30.74" y1="32.4" x2="70.49" y2="37.43" pathLength="1"/>
+      <line x1="30.74" y1="32.4" x2="30.69" y2="81.75" pathLength="1"/>
+      <line x1="30.69" y1="81.75" x2="29.51" y2="88.0" pathLength="1"/>
+  </g>
+  <g class="shape__stars">
+      
+      <circle class="shape__star" cx="57.88" cy="71.13" r="1.59" style="--i: 0"/>
+      
+      <circle class="shape__star" cx="70.49" cy="37.43" r="1.91" style="--i: 1"/>
+      
+      <circle class="shape__star" cx="47.38" cy="12.0" r="1.97" style="--i: 2"/>
+      
+      <circle class="shape__star" cx="30.74" cy="32.4" r="1.26" style="--i: 3"/>
+      
+      <circle class="shape__star" cx="30.69" cy="81.75" r="1.42" style="--i: 4"/>
+      
+      <circle class="shape__star" cx="29.51" cy="88.0" r="1.36" style="--i: 5"/>
+  </g>
+</svg>
+<!-- END app/views/descent/_shape.html.erb --></template>
+      <template id="shape-corvus"><!-- BEGIN app/views/descent/_shape.html.erb
+--><svg class="shape " viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+  <g class="shape__lines">
+      <line x1="62.31" y1="21.45" x2="31.17" y2="12.0" pathLength="1"/>
+      <line x1="31.17" y1="12.0" x2="22.59" y2="75.82" pathLength="1"/>
+      <line x1="22.59" y1="75.82" x2="74.13" y2="68.36" pathLength="1"/>
+      <line x1="74.13" y1="68.36" x2="62.31" y2="21.45" pathLength="1"/>
+      <line x1="74.13" y1="68.36" x2="77.41" y2="88.0" pathLength="1"/>
+  </g>
+  <g class="shape__stars">
+      
+      <circle class="shape__star" cx="62.31" cy="21.45" r="1.97" style="--i: 0"/>
+      
+      <circle class="shape__star" cx="31.17" cy="12.0" r="1.81" style="--i: 1"/>
+      
+      <circle class="shape__star" cx="22.59" cy="75.82" r="1.91" style="--i: 2"/>
+      
+      <circle class="shape__star" cx="74.13" cy="68.36" r="1.75" style="--i: 3"/>
+      
+      <circle class="shape__star" cx="77.41" cy="88.0" r="1.2" style="--i: 4"/>
+  </g>
+</svg>
+<!-- END app/views/descent/_shape.html.erb --></template>
+      <template id="shape-bootes"><!-- BEGIN app/views/descent/_shape.html.erb
+--><svg class="shape " viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+  <g class="shape__lines">
+      <line x1="61.2" y1="72.04" x2="42.11" y2="50.09" pathLength="1"/>
+      <line x1="42.11" y1="50.09" x2="24.47" y2="31.61" pathLength="1"/>
+      <line x1="24.47" y1="31.61" x2="33.54" y2="12.0" pathLength="1"/>
+      <line x1="33.54" y1="12.0" x2="49.84" y2="18.55" pathLength="1"/>
+      <line x1="49.84" y1="18.55" x2="50.17" y2="40.95" pathLength="1"/>
+      <line x1="50.17" y1="40.95" x2="61.2" y2="72.04" pathLength="1"/>
+      <line x1="61.2" y1="72.04" x2="75.53" y2="73.66" pathLength="1"/>
+      <line x1="61.2" y1="72.04" x2="44.09" y2="88.0" pathLength="1"/>
+  </g>
+  <g class="shape__stars">
+      <circle class="shape__glow" cx="61.2" cy="72.04" r="8.232"/>
+      <circle class="shape__star" cx="61.2" cy="72.04" r="3.43" style="--i: 0"/>
+      
+      <circle class="shape__star" cx="42.11" cy="50.09" r="2.08" style="--i: 1"/>
+      
+      <circle class="shape__star" cx="24.47" cy="31.61" r="1.47" style="--i: 2"/>
+      
+      <circle class="shape__star" cx="33.54" cy="12.0" r="1.47" style="--i: 3"/>
+      
+      <circle class="shape__star" cx="49.84" cy="18.55" r="1.75" style="--i: 4"/>
+      
+      <circle class="shape__star" cx="50.17" cy="40.95" r="1.42" style="--i: 5"/>
+      
+      <circle class="shape__star" cx="75.53" cy="73.66" r="1.91" style="--i: 6"/>
+      
+      <circle class="shape__star" cx="44.09" cy="88.0" r="1.31" style="--i: 7"/>
+  </g>
+</svg>
+<!-- END app/views/descent/_shape.html.erb --></template>
+      <template id="shape-cancer"><!-- BEGIN app/views/descent/_shape.html.erb
+--><svg class="shape " viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+  <g class="shape__lines">
+      <line x1="70.12" y1="88.0" x2="43.08" y2="53.41" pathLength="1"/>
+      <line x1="43.08" y1="53.41" x2="44.39" y2="40.63" pathLength="1"/>
+      <line x1="44.39" y1="40.63" x2="41.51" y2="12.0" pathLength="1"/>
+      <line x1="43.08" y1="53.41" x2="29.88" y2="77.65" pathLength="1"/>
+  </g>
+  <g class="shape__stars">
+      
+      <circle class="shape__star" cx="70.12" cy="88.0" r="1.47" style="--i: 0"/>
+      
+      <circle class="shape__star" cx="43.08" cy="53.41" r="1.26" style="--i: 1"/>
+      
+      <circle class="shape__star" cx="44.39" cy="40.63" r="0.9" style="--i: 2"/>
+      
+      <circle class="shape__star" cx="41.51" cy="12.0" r="1.2" style="--i: 3"/>
+      
+      <circle class="shape__star" cx="29.88" cy="77.65" r="1.03" style="--i: 4"/>
+  </g>
+</svg>
+<!-- END app/views/descent/_shape.html.erb --></template>
+      <template id="shape-centaurus"><!-- BEGIN app/views/descent/_shape.html.erb
+--><svg class="shape " viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+  <g class="shape__lines">
+      <line x1="27.0" y1="77.05" x2="38.07" y2="73.65" pathLength="1"/>
+      <line x1="38.07" y1="73.65" x2="45.2" y2="55.35" pathLength="1"/>
+      <line x1="45.2" y1="55.35" x2="38.02" y2="40.0" pathLength="1"/>
+      <line x1="38.02" y1="40.0" x2="17.8" y2="29.32" pathLength="1"/>
+      <line x1="45.2" y1="55.35" x2="69.23" y2="45.63" pathLength="1"/>
+      <line x1="69.23" y1="45.63" x2="81.89" y2="53.12" pathLength="1"/>
+      <line x1="81.89" y1="53.12" x2="82.2" y2="88.0" pathLength="1"/>
+      <line x1="38.02" y1="40.0" x2="29.82" y2="12.0" pathLength="1"/>
+      <line x1="69.23" y1="45.63" x2="54.12" y2="12.17" pathLength="1"/>
+  </g>
+  <g class="shape__stars">
+      <circle class="shape__glow" cx="27.0" cy="77.05" r="8.52"/>
+      <circle class="shape__star" cx="27.0" cy="77.05" r="3.55" style="--i: 0"/>
+      <circle class="shape__glow" cx="38.07" cy="73.65" r="7.367999999999999"/>
+      <circle class="shape__star" cx="38.07" cy="73.65" r="3.07" style="--i: 1"/>
+      
+      <circle class="shape__star" cx="45.2" cy="55.35" r="2.14" style="--i: 2"/>
+      
+      <circle class="shape__star" cx="38.02" cy="40.0" r="1.97" style="--i: 3"/>
+      
+      <circle class="shape__star" cx="17.8" cy="29.32" r="2.14" style="--i: 4"/>
+      
+      <circle class="shape__star" cx="69.23" cy="45.63" r="2.19" style="--i: 5"/>
+      
+      <circle class="shape__star" cx="81.89" cy="53.12" r="1.97" style="--i: 6"/>
+      
+      <circle class="shape__star" cx="82.2" cy="88.0" r="1.69" style="--i: 7"/>
+      
+      <circle class="shape__star" cx="29.82" cy="12.0" r="2.24" style="--i: 8"/>
+      
+      <circle class="shape__star" cx="54.12" cy="12.17" r="1.86" style="--i: 9"/>
+  </g>
+</svg>
+<!-- END app/views/descent/_shape.html.erb --></template>
+      <template id="shape-lupus"><!-- BEGIN app/views/descent/_shape.html.erb
+--><svg class="shape " viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+  <g class="shape__lines">
+      <line x1="60.18" y1="85.24" x2="88.0" y2="62.08" pathLength="1"/>
+      <line x1="88.0" y1="62.08" x2="74.54" y2="38.2" pathLength="1"/>
+      <line x1="74.54" y1="38.2" x2="52.47" y2="24.42" pathLength="1"/>
+      <line x1="52.47" y1="24.42" x2="38.79" y2="27.48" pathLength="1"/>
+      <line x1="38.79" y1="27.48" x2="12.0" y2="14.76" pathLength="1"/>
+      <line x1="38.79" y1="27.48" x2="51.33" y2="45.74" pathLength="1"/>
+      <line x1="51.33" y1="45.74" x2="88.0" y2="62.08" pathLength="1"/>
+  </g>
+  <g class="shape__stars">
+      
+      <circle class="shape__star" cx="60.18" cy="85.24" r="1.53" style="--i: 0"/>
+      
+      <circle class="shape__star" cx="88.0" cy="62.08" r="2.14" style="--i: 1"/>
+      
+      <circle class="shape__star" cx="74.54" cy="38.2" r="1.91" style="--i: 2"/>
+      
+      <circle class="shape__star" cx="52.47" cy="24.42" r="1.64" style="--i: 3"/>
+      
+      <circle class="shape__star" cx="38.79" cy="27.48" r="1.86" style="--i: 4"/>
+      
+      <circle class="shape__star" cx="12.0" cy="14.76" r="1.53" style="--i: 5"/>
+      
+      <circle class="shape__star" cx="51.33" cy="45.74" r="1.53" style="--i: 6"/>
+  </g>
+</svg>
+<!-- END app/views/descent/_shape.html.erb --></template>
+      <template id="shape-cygnus"><!-- BEGIN app/views/descent/_shape.html.erb
+--><svg class="shape " viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+  <g class="shape__lines">
+      <line x1="38.21" y1="21.62" x2="49.5" y2="39.06" pathLength="1"/>
+      <line x1="49.5" y1="39.06" x2="67.13" y2="55.88" pathLength="1"/>
+      <line x1="67.13" y1="55.88" x2="88.0" y2="78.52" pathLength="1"/>
+      <line x1="71.85" y1="21.48" x2="49.5" y2="39.06" pathLength="1"/>
+      <line x1="49.5" y1="39.06" x2="32.66" y2="59.46" pathLength="1"/>
+      <line x1="32.66" y1="59.46" x2="12.0" y2="70.31" pathLength="1"/>
+  </g>
+  <g class="shape__stars">
+      
+      <circle class="shape__star" cx="38.21" cy="21.62" r="2.68" style="--i: 0"/>
+      
+      <circle class="shape__star" cx="49.5" cy="39.06" r="2.19" style="--i: 1"/>
+      
+      <circle class="shape__star" cx="67.13" cy="55.88" r="1.26" style="--i: 2"/>
+      
+      <circle class="shape__star" cx="88.0" cy="78.52" r="1.69" style="--i: 3"/>
+      
+      <circle class="shape__star" cx="71.85" cy="21.48" r="1.81" style="--i: 4"/>
+      
+      <circle class="shape__star" cx="32.66" cy="59.46" r="2.03" style="--i: 5"/>
+      
+      <circle class="shape__star" cx="12.0" cy="70.31" r="1.64" style="--i: 6"/>
+  </g>
+</svg>
+<!-- END app/views/descent/_shape.html.erb --></template>
+      <template id="shape-aquila"><!-- BEGIN app/views/descent/_shape.html.erb
+--><svg class="shape " viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+  <g class="shape__lines">
+      <line x1="34.47" y1="25.37" x2="29.94" y2="32.34" pathLength="1"/>
+      <line x1="29.94" y1="32.34" x2="25.32" y2="42.17" pathLength="1"/>
+      <line x1="29.94" y1="32.34" x2="54.98" y2="55.4" pathLength="1"/>
+      <line x1="54.98" y1="55.4" x2="74.68" y2="88.0" pathLength="1"/>
+      <line x1="54.98" y1="55.4" x2="74.56" y2="12.0" pathLength="1"/>
+  </g>
+  <g class="shape__stars">
+      
+      <circle class="shape__star" cx="34.47" cy="25.37" r="1.91" style="--i: 0"/>
+      <circle class="shape__glow" cx="29.94" cy="32.34" r="7.104"/>
+      <circle class="shape__star" cx="29.94" cy="32.34" r="2.96" style="--i: 1"/>
+      
+      <circle class="shape__star" cx="25.32" cy="42.17" r="1.36" style="--i: 2"/>
+      
+      <circle class="shape__star" cx="54.98" cy="55.4" r="1.53" style="--i: 3"/>
+      
+      <circle class="shape__star" cx="74.68" cy="88.0" r="1.53" style="--i: 4"/>
+      
+      <circle class="shape__star" cx="74.56" cy="12.0" r="1.75" style="--i: 5"/>
+  </g>
+</svg>
+<!-- END app/views/descent/_shape.html.erb --></template>
+      <template id="shape-lyra"><!-- BEGIN app/views/descent/_shape.html.erb
+--><svg class="shape " viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+  <g class="shape__lines">
+      <line x1="74.31" y1="21.32" x2="58.46" y2="12.0" pathLength="1"/>
+      <line x1="74.31" y1="21.32" x2="57.76" y2="34.58" pathLength="1"/>
+      <line x1="57.76" y1="34.58" x2="36.61" y2="42.15" pathLength="1"/>
+      <line x1="36.61" y1="42.15" x2="25.69" y2="88.0" pathLength="1"/>
+      <line x1="25.69" y1="88.0" x2="46.08" y2="80.81" pathLength="1"/>
+      <line x1="46.08" y1="80.81" x2="57.76" y2="34.58" pathLength="1"/>
+  </g>
+  <g class="shape__stars">
+      <circle class="shape__glow" cx="74.31" cy="21.32" r="8.16"/>
+      <circle class="shape__star" cx="74.31" cy="21.32" r="3.4" style="--i: 0"/>
+      
+      <circle class="shape__star" cx="58.46" cy="12.0" r="0.9" style="--i: 1"/>
+      
+      <circle class="shape__star" cx="57.76" cy="34.58" r="1.03" style="--i: 2"/>
+      
+      <circle class="shape__star" cx="36.61" cy="42.15" r="1.03" style="--i: 3"/>
+      
+      <circle class="shape__star" cx="25.69" cy="88.0" r="1.59" style="--i: 4"/>
+      
+      <circle class="shape__star" cx="46.08" cy="80.81" r="1.47" style="--i: 5"/>
+  </g>
+</svg>
+<!-- END app/views/descent/_shape.html.erb --></template>
+      <template id="shape-delphinus"><!-- BEGIN app/views/descent/_shape.html.erb
+--><svg class="shape " viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+  <g class="shape__lines">
+      <line x1="50.86" y1="15.25" x2="58.81" y2="36.0" pathLength="1"/>
+      <line x1="58.81" y1="36.0" x2="36.35" y2="28.63" pathLength="1"/>
+      <line x1="36.35" y1="28.63" x2="24.27" y2="12.0" pathLength="1"/>
+      <line x1="24.27" y1="12.0" x2="50.86" y2="15.25" pathLength="1"/>
+      <line x1="58.81" y1="36.0" x2="75.73" y2="88.0" pathLength="1"/>
+  </g>
+  <g class="shape__stars">
+      
+      <circle class="shape__star" cx="50.86" cy="15.25" r="1.31" style="--i: 0"/>
+      
+      <circle class="shape__star" cx="58.81" cy="36.0" r="1.42" style="--i: 1"/>
+      
+      <circle class="shape__star" cx="36.35" cy="28.63" r="0.98" style="--i: 2"/>
+      
+      <circle class="shape__star" cx="24.27" cy="12.0" r="1.26" style="--i: 3"/>
+      
+      <circle class="shape__star" cx="75.73" cy="88.0" r="1.2" style="--i: 4"/>
+  </g>
+</svg>
+<!-- END app/views/descent/_shape.html.erb --></template>
+      <template id="shape-scorpius"><!-- BEGIN app/views/descent/_shape.html.erb
+--><svg class="shape " viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+  <g class="shape__lines">
+      <line x1="83.99" y1="12.0" x2="86.86" y2="21.91" pathLength="1"/>
+      <line x1="86.86" y1="21.91" x2="86.49" y2="33.68" pathLength="1"/>
+      <line x1="86.86" y1="21.91" x2="70.09" y2="30.67" pathLength="1"/>
+      <line x1="70.09" y1="30.67" x2="63.91" y2="33.09" pathLength="1"/>
+      <line x1="63.91" y1="33.09" x2="58.99" y2="38.7" pathLength="1"/>
+      <line x1="58.99" y1="38.7" x2="48.81" y2="58.04" pathLength="1"/>
+      <line x1="48.81" y1="58.04" x2="47.71" y2="70.05" pathLength="1"/>
+      <line x1="47.71" y1="70.05" x2="46.1" y2="84.04" pathLength="1"/>
+      <line x1="46.1" y1="84.04" x2="35.74" y2="87.25" pathLength="1"/>
+      <line x1="35.74" y1="87.25" x2="20.66" y2="88.0" pathLength="1"/>
+      <line x1="20.66" y1="88.0" x2="13.14" y2="79.55" pathLength="1"/>
+      <line x1="13.14" y1="79.55" x2="15.9" y2="75.49" pathLength="1"/>
+      <line x1="15.9" y1="75.49" x2="20.9" y2="68.51" pathLength="1"/>
+      <line x1="20.9" y1="68.51" x2="22.8" y2="68.96" pathLength="1"/>
+  </g>
+  <g class="shape__stars">
+      
+      <circle class="shape__star" cx="83.99" cy="12.0" r="1.97" style="--i: 0"/>
+      
+      <circle class="shape__star" cx="86.86" cy="21.91" r="2.14" style="--i: 1"/>
+      
+      <circle class="shape__star" cx="86.49" cy="33.68" r="1.81" style="--i: 2"/>
+      
+      <circle class="shape__star" cx="70.09" cy="30.67" r="1.81" style="--i: 3"/>
+      
+      <circle class="shape__star" cx="63.91" cy="33.09" r="2.85" style="--i: 4"/>
+      
+      <circle class="shape__star" cx="58.99" cy="38.7" r="1.86" style="--i: 5"/>
+      
+      <circle class="shape__star" cx="48.81" cy="58.04" r="2.14" style="--i: 6"/>
+      
+      <circle class="shape__star" cx="47.71" cy="70.05" r="1.75" style="--i: 7"/>
+      
+      <circle class="shape__star" cx="46.1" cy="84.04" r="1.42" style="--i: 8"/>
+      
+      <circle class="shape__star" cx="35.74" cy="87.25" r="1.59" style="--i: 9"/>
+      
+      <circle class="shape__star" cx="20.66" cy="88.0" r="2.36" style="--i: 10"/>
+      
+      <circle class="shape__star" cx="13.14" cy="79.55" r="1.75" style="--i: 11"/>
+      
+      <circle class="shape__star" cx="15.9" cy="75.49" r="2.08" style="--i: 12"/>
+      
+      <circle class="shape__star" cx="20.9" cy="68.51" r="2.52" style="--i: 13"/>
+      
+      <circle class="shape__star" cx="22.8" cy="68.96" r="1.91" style="--i: 14"/>
+  </g>
+</svg>
+<!-- END app/views/descent/_shape.html.erb --></template>
+      <template id="shape-sagittarius"><!-- BEGIN app/views/descent/_shape.html.erb
+--><svg class="shape " viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+  <g class="shape__lines">
+      <line x1="88.0" y1="47.08" x2="69.42" y2="42.8" pathLength="1"/>
+      <line x1="69.42" y1="42.8" x2="64.81" y2="68.54" pathLength="1"/>
+      <line x1="64.81" y1="68.54" x2="88.0" y2="47.08" pathLength="1"/>
+      <line x1="69.42" y1="42.8" x2="61.31" y2="17.49" pathLength="1"/>
+      <line x1="61.31" y1="17.49" x2="38.78" y2="26.41" pathLength="1"/>
+      <line x1="38.78" y1="26.41" x2="69.42" y2="42.8" pathLength="1"/>
+      <line x1="64.81" y1="68.54" x2="18.18" y2="43.66" pathLength="1"/>
+      <line x1="18.18" y1="43.66" x2="38.78" y2="26.41" pathLength="1"/>
+      <line x1="38.78" y1="26.41" x2="26.44" y2="22.85" pathLength="1"/>
+      <line x1="26.44" y1="22.85" x2="12.0" y2="31.36" pathLength="1"/>
+      <line x1="12.0" y1="31.36" x2="18.18" y2="43.66" pathLength="1"/>
+      <line x1="64.81" y1="68.54" x2="71.93" y2="82.51" pathLength="1"/>
+  </g>
+  <g class="shape__stars">
+      
+      <circle class="shape__star" cx="88.0" cy="47.08" r="1.75" style="--i: 0"/>
+      
+      <circle class="shape__star" cx="69.42" cy="42.8" r="1.91" style="--i: 1"/>
+      
+      <circle class="shape__star" cx="64.81" cy="68.54" r="2.41" style="--i: 2"/>
+      
+      <circle class="shape__star" cx="61.31" cy="17.49" r="1.86" style="--i: 3"/>
+      
+      <circle class="shape__star" cx="38.78" cy="26.41" r="1.64" style="--i: 4"/>
+      
+      <circle class="shape__star" cx="18.18" cy="43.66" r="1.97" style="--i: 5"/>
+      
+      <circle class="shape__star" cx="26.44" cy="22.85" r="2.24" style="--i: 6"/>
+      
+      <circle class="shape__star" cx="12.0" cy="31.36" r="1.59" style="--i: 7"/>
+      
+      <circle class="shape__star" cx="71.93" cy="82.51" r="1.69" style="--i: 8"/>
+  </g>
+</svg>
+<!-- END app/views/descent/_shape.html.erb --></template>
+      <template id="shape-hercules"><!-- BEGIN app/views/descent/_shape.html.erb
+--><svg class="shape " viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+  <g class="shape__lines">
+      <line x1="57.32" y1="34.61" x2="55.6" y2="12.0" pathLength="1"/>
+      <line x1="55.6" y1="12.0" x2="35.97" y2="18.48" pathLength="1"/>
+      <line x1="35.97" y1="18.48" x2="44.96" y2="36.83" pathLength="1"/>
+      <line x1="44.96" y1="36.83" x2="57.32" y2="34.61" pathLength="1"/>
+      <line x1="57.32" y1="34.61" x2="66.31" y2="65.3" pathLength="1"/>
+      <line x1="44.96" y1="36.83" x2="34.62" y2="55.23" pathLength="1"/>
+      <line x1="34.62" y1="55.23" x2="33.69" y2="88.0" pathLength="1"/>
+  </g>
+  <g class="shape__stars">
+      
+      <circle class="shape__star" cx="57.32" cy="34.61" r="1.86" style="--i: 0"/>
+      
+      <circle class="shape__star" cx="55.6" cy="12.0" r="1.47" style="--i: 1"/>
+      
+      <circle class="shape__star" cx="35.97" cy="18.48" r="1.64" style="--i: 2"/>
+      
+      <circle class="shape__star" cx="44.96" cy="36.83" r="1.26" style="--i: 3"/>
+      
+      <circle class="shape__star" cx="66.31" cy="65.3" r="1.86" style="--i: 4"/>
+      
+      <circle class="shape__star" cx="34.62" cy="55.23" r="1.69" style="--i: 5"/>
+      
+      <circle class="shape__star" cx="33.69" cy="88.0" r="1.69" style="--i: 6"/>
+  </g>
+</svg>
+<!-- END app/views/descent/_shape.html.erb --></template>
+      <template id="shape-cassiopeia"><!-- BEGIN app/views/descent/_shape.html.erb
+--><svg class="shape " viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+  <g class="shape__lines">
+      <line x1="88.0" y1="54.35" x2="64.83" y2="73.42" pathLength="1"/>
+      <line x1="64.83" y1="73.42" x2="50.98" y2="48.51" pathLength="1"/>
+      <line x1="50.98" y1="48.51" x2="29.08" y2="50.46" pathLength="1"/>
+      <line x1="29.08" y1="50.46" x2="12.0" y2="26.58" pathLength="1"/>
+  </g>
+  <g class="shape__stars">
+      
+      <circle class="shape__star" cx="88.0" cy="54.35" r="2.14" style="--i: 0"/>
+      
+      <circle class="shape__star" cx="64.83" cy="73.42" r="2.19" style="--i: 1"/>
+      
+      <circle class="shape__star" cx="50.98" cy="48.51" r="2.19" style="--i: 2"/>
+      
+      <circle class="shape__star" cx="29.08" cy="50.46" r="1.91" style="--i: 3"/>
+      
+      <circle class="shape__star" cx="12.0" cy="26.58" r="1.53" style="--i: 4"/>
+  </g>
+</svg>
+<!-- END app/views/descent/_shape.html.erb --></template>
+      <template id="shape-cepheus"><!-- BEGIN app/views/descent/_shape.html.erb
+--><svg class="shape " viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+  <g class="shape__lines">
+      <line x1="69.6" y1="69.46" x2="60.55" y2="41.0" pathLength="1"/>
+      <line x1="60.55" y1="41.0" x2="30.4" y2="12.0" pathLength="1"/>
+      <line x1="30.4" y1="12.0" x2="33.06" y2="56.92" pathLength="1"/>
+      <line x1="33.06" y1="56.92" x2="47.25" y2="88.0" pathLength="1"/>
+      <line x1="47.25" y1="88.0" x2="69.6" y2="69.46" pathLength="1"/>
+  </g>
+  <g class="shape__stars">
+      
+      <circle class="shape__star" cx="69.6" cy="69.46" r="2.03" style="--i: 0"/>
+      
+      <circle class="shape__star" cx="60.55" cy="41.0" r="1.64" style="--i: 1"/>
+      
+      <circle class="shape__star" cx="30.4" cy="12.0" r="1.64" style="--i: 2"/>
+      
+      <circle class="shape__star" cx="33.06" cy="56.92" r="1.47" style="--i: 3"/>
+      
+      <circle class="shape__star" cx="47.25" cy="88.0" r="1.53" style="--i: 4"/>
+  </g>
+</svg>
+<!-- END app/views/descent/_shape.html.erb --></template>
+      <template id="shape-andromeda"><!-- BEGIN app/views/descent/_shape.html.erb
+--><svg class="shape " viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+  <g class="shape__lines">
+      <line x1="88.0" y1="72.87" x2="65.27" y2="68.53" pathLength="1"/>
+      <line x1="65.27" y1="68.53" x2="44.46" y2="53.08" pathLength="1"/>
+      <line x1="44.46" y1="53.08" x2="12.0" y2="27.13" pathLength="1"/>
+      <line x1="44.46" y1="53.08" x2="53.06" y2="43.84" pathLength="1"/>
+      <line x1="53.06" y1="43.84" x2="57.35" y2="35.37" pathLength="1"/>
+  </g>
+  <g class="shape__stars">
+      
+      <circle class="shape__star" cx="88.0" cy="72.87" r="2.24" style="--i: 0"/>
+      
+      <circle class="shape__star" cx="65.27" cy="68.53" r="1.59" style="--i: 1"/>
+      
+      <circle class="shape__star" cx="44.46" cy="53.08" r="2.24" style="--i: 2"/>
+      
+      <circle class="shape__star" cx="12.0" cy="27.13" r="2.24" style="--i: 3"/>
+      
+      <circle class="shape__star" cx="53.06" cy="43.84" r="1.26" style="--i: 4"/>
+      
+      <circle class="shape__star" cx="57.35" cy="35.37" r="0.92" style="--i: 5"/>
+  </g>
+</svg>
+<!-- END app/views/descent/_shape.html.erb --></template>
+      <template id="shape-pegasus"><!-- BEGIN app/views/descent/_shape.html.erb
+--><svg class="shape " viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+  <g class="shape__lines">
+      <line x1="46.55" y1="56.19" x2="47.3" y2="30.13" pathLength="1"/>
+      <line x1="47.3" y1="30.13" x2="17.7" y2="25.53" pathLength="1"/>
+      <line x1="17.7" y1="25.53" x2="12.0" y2="54.54" pathLength="1"/>
+      <line x1="12.0" y1="54.54" x2="46.55" y2="56.19" pathLength="1"/>
+      <line x1="46.55" y1="56.19" x2="58.08" y2="65.05" pathLength="1"/>
+      <line x1="58.08" y1="65.05" x2="74.62" y2="74.47" pathLength="1"/>
+      <line x1="74.62" y1="74.47" x2="88.0" y2="66.01" pathLength="1"/>
+      <line x1="47.3" y1="30.13" x2="56.54" y2="25.64" pathLength="1"/>
+      <line x1="47.3" y1="30.13" x2="53.55" y2="37.25" pathLength="1"/>
+  </g>
+  <g class="shape__stars">
+      
+      <circle class="shape__star" cx="46.55" cy="56.19" r="2.03" style="--i: 0"/>
+      
+      <circle class="shape__star" cx="47.3" cy="30.13" r="2.08" style="--i: 1"/>
+      
+      <circle class="shape__star" cx="17.7" cy="25.53" r="2.24" style="--i: 2"/>
+      
+      <circle class="shape__star" cx="12.0" cy="54.54" r="1.86" style="--i: 3"/>
+      
+      <circle class="shape__star" cx="58.08" cy="65.05" r="1.53" style="--i: 4"/>
+      
+      <circle class="shape__star" cx="74.62" cy="74.47" r="1.47" style="--i: 5"/>
+      
+      <circle class="shape__star" cx="88.0" cy="66.01" r="2.08" style="--i: 6"/>
+      
+      <circle class="shape__star" cx="56.54" cy="25.64" r="1.81" style="--i: 7"/>
+      
+      <circle class="shape__star" cx="53.55" cy="37.25" r="1.47" style="--i: 8"/>
+  </g>
+</svg>
+<!-- END app/views/descent/_shape.html.erb --></template>
+      <template id="shape-perseus"><!-- BEGIN app/views/descent/_shape.html.erb
+--><svg class="shape " viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+  <g class="shape__lines">
+      <line x1="67.44" y1="12.0" x2="61.67" y2="20.3" pathLength="1"/>
+      <line x1="61.67" y1="20.3" x2="52.59" y2="32.08" pathLength="1"/>
+      <line x1="52.59" y1="32.08" x2="42.9" y2="38.32" pathLength="1"/>
+      <line x1="42.9" y1="38.32" x2="32.65" y2="61.84" pathLength="1"/>
+      <line x1="32.65" y1="61.84" x2="32.56" y2="88.0" pathLength="1"/>
+      <line x1="52.59" y1="32.08" x2="62.18" y2="59.57" pathLength="1"/>
+      <line x1="62.18" y1="59.57" x2="64.35" y2="66.1" pathLength="1"/>
+  </g>
+  <g class="shape__stars">
+      
+      <circle class="shape__star" cx="67.44" cy="12.0" r="1.31" style="--i: 0"/>
+      
+      <circle class="shape__star" cx="61.67" cy="20.3" r="1.81" style="--i: 1"/>
+      
+      <circle class="shape__star" cx="52.59" cy="32.08" r="2.41" style="--i: 2"/>
+      
+      <circle class="shape__star" cx="42.9" cy="38.32" r="1.75" style="--i: 3"/>
+      
+      <circle class="shape__star" cx="32.65" cy="61.84" r="1.81" style="--i: 4"/>
+      
+      <circle class="shape__star" cx="32.56" cy="88.0" r="1.81" style="--i: 5"/>
+      
+      <circle class="shape__star" cx="62.18" cy="59.57" r="2.24" style="--i: 6"/>
+      
+      <circle class="shape__star" cx="64.35" cy="66.1" r="1.53" style="--i: 7"/>
+  </g>
+</svg>
+<!-- END app/views/descent/_shape.html.erb --></template>
+      <template id="shape-cetus"><!-- BEGIN app/views/descent/_shape.html.erb
+--><svg class="shape " viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+  <g class="shape__lines">
+      <line x1="12.0" y1="34.54" x2="13.1" y2="25.45" pathLength="1"/>
+      <line x1="13.1" y1="25.45" x2="20.05" y2="23.38" pathLength="1"/>
+      <line x1="20.05" y1="23.38" x2="27.79" y2="26.69" pathLength="1"/>
+      <line x1="27.79" y1="26.69" x2="20.94" y2="36.24" pathLength="1"/>
+      <line x1="20.94" y1="36.24" x2="12.0" y2="34.54" pathLength="1"/>
+      <line x1="20.94" y1="36.24" x2="22.75" y2="41.52" pathLength="1"/>
+      <line x1="22.75" y1="41.52" x2="31.88" y2="47.44" pathLength="1"/>
+      <line x1="31.88" y1="47.44" x2="44.23" y2="60.57" pathLength="1"/>
+      <line x1="44.23" y1="60.57" x2="47.46" y2="70.9" pathLength="1"/>
+      <line x1="47.46" y1="70.9" x2="75.2" y2="76.62" pathLength="1"/>
+      <line x1="75.2" y1="76.62" x2="88.0" y2="59.5" pathLength="1"/>
+      <line x1="88.0" y1="59.5" x2="63.53" y2="60.77" pathLength="1"/>
+      <line x1="63.53" y1="60.77" x2="56.5" y2="56.88" pathLength="1"/>
+      <line x1="56.5" y1="56.88" x2="44.23" y2="60.57" pathLength="1"/>
+  </g>
+  <g class="shape__stars">
+      
+      <circle class="shape__star" cx="12.0" cy="34.54" r="2.03" style="--i: 0"/>
+      
+      <circle class="shape__star" cx="13.1" cy="25.45" r="0.9" style="--i: 1"/>
+      
+      <circle class="shape__star" cx="20.05" cy="23.38" r="1.03" style="--i: 2"/>
+      
+      <circle class="shape__star" cx="27.79" cy="26.69" r="1.03" style="--i: 3"/>
+      
+      <circle class="shape__star" cx="20.94" cy="36.24" r="1.47" style="--i: 4"/>
+      
+      <circle class="shape__star" cx="22.75" cy="41.52" r="1.15" style="--i: 5"/>
+      
+      <circle class="shape__star" cx="31.88" cy="47.44" r="1.47" style="--i: 6"/>
+      
+      <circle class="shape__star" cx="44.23" cy="60.57" r="1.36" style="--i: 7"/>
+      
+      <circle class="shape__star" cx="47.46" cy="70.9" r="1.47" style="--i: 8"/>
+      
+      <circle class="shape__star" cx="75.2" cy="76.62" r="2.3" style="--i: 9"/>
+      
+      <circle class="shape__star" cx="88.0" cy="59.5" r="1.42" style="--i: 10"/>
+      
+      <circle class="shape__star" cx="63.53" cy="60.77" r="1.47" style="--i: 11"/>
+      
+      <circle class="shape__star" cx="56.5" cy="56.88" r="1.42" style="--i: 12"/>
+  </g>
+</svg>
+<!-- END app/views/descent/_shape.html.erb --></template>
+      <template id="shape-capricornus"><!-- BEGIN app/views/descent/_shape.html.erb
+--><svg class="shape " viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+  <g class="shape__lines">
+      <line x1="88.0" y1="25.26" x2="84.91" y2="33.1" pathLength="1"/>
+      <line x1="84.91" y1="33.1" x2="62.64" y2="69.03" pathLength="1"/>
+      <line x1="62.64" y1="69.03" x2="58.01" y2="74.74" pathLength="1"/>
+      <line x1="58.01" y1="74.74" x2="30.15" y2="59.27" pathLength="1"/>
+      <line x1="30.15" y1="59.27" x2="18.08" y2="39.63" pathLength="1"/>
+      <line x1="18.08" y1="39.63" x2="12.0" y2="38.05" pathLength="1"/>
+      <line x1="12.0" y1="38.05" x2="46.78" y2="40.84" pathLength="1"/>
+      <line x1="46.78" y1="40.84" x2="88.0" y2="25.26" pathLength="1"/>
+  </g>
+  <g class="shape__stars">
+      
+      <circle class="shape__star" cx="88.0" cy="25.26" r="1.42" style="--i: 0"/>
+      
+      <circle class="shape__star" cx="84.91" cy="33.1" r="1.69" style="--i: 1"/>
+      
+      <circle class="shape__star" cx="62.64" cy="69.03" r="1.15" style="--i: 2"/>
+      
+      <circle class="shape__star" cx="58.01" cy="74.74" r="1.15" style="--i: 3"/>
+      
+      <circle class="shape__star" cx="30.15" cy="59.27" r="1.36" style="--i: 4"/>
+      
+      <circle class="shape__star" cx="18.08" cy="39.63" r="1.36" style="--i: 5"/>
+      
+      <circle class="shape__star" cx="12.0" cy="38.05" r="1.81" style="--i: 6"/>
+      
+      <circle class="shape__star" cx="46.78" cy="40.84" r="1.15" style="--i: 7"/>
+  </g>
+</svg>
+<!-- END app/views/descent/_shape.html.erb --></template>
+      <template id="shape-aquarius"><!-- BEGIN app/views/descent/_shape.html.erb
+--><svg class="shape " viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+  <g class="shape__lines">
+      <line x1="88.0" y1="56.61" x2="60.55" y2="45.94" pathLength="1"/>
+      <line x1="60.55" y1="45.94" x2="40.38" y2="33.41" pathLength="1"/>
+      <line x1="40.38" y1="33.41" x2="31.07" y2="35.92" pathLength="1"/>
+      <line x1="31.07" y1="35.92" x2="26.84" y2="32.66" pathLength="1"/>
+      <line x1="26.84" y1="32.66" x2="22.99" y2="32.94" pathLength="1"/>
+      <line x1="26.84" y1="32.66" x2="28.91" y2="29.39" pathLength="1"/>
+      <line x1="40.38" y1="33.41" x2="33.91" y2="50.91" pathLength="1"/>
+      <line x1="33.91" y1="50.91" x2="12.92" y2="50.69" pathLength="1"/>
+      <line x1="12.92" y1="50.69" x2="12.0" y2="70.61" pathLength="1"/>
+  </g>
+  <g class="shape__stars">
+      
+      <circle class="shape__star" cx="88.0" cy="56.61" r="1.31" style="--i: 0"/>
+      
+      <circle class="shape__star" cx="60.55" cy="45.94" r="1.81" style="--i: 1"/>
+      
+      <circle class="shape__star" cx="40.38" cy="33.41" r="1.75" style="--i: 2"/>
+      
+      <circle class="shape__star" cx="31.07" cy="35.92" r="1.31" style="--i: 3"/>
+      
+      <circle class="shape__star" cx="26.84" cy="32.66" r="1.36" style="--i: 4"/>
+      
+      <circle class="shape__star" cx="22.99" cy="32.94" r="1.2" style="--i: 5"/>
+      
+      <circle class="shape__star" cx="28.91" cy="29.39" r="0.9" style="--i: 6"/>
+      
+      <circle class="shape__star" cx="33.91" cy="50.91" r="1.09" style="--i: 7"/>
+      
+      <circle class="shape__star" cx="12.92" cy="50.69" r="1.36" style="--i: 8"/>
+      
+      <circle class="shape__star" cx="12.0" cy="70.61" r="1.59" style="--i: 9"/>
+  </g>
+</svg>
+<!-- END app/views/descent/_shape.html.erb --></template>
+      <template id="shape-piscis-austrinus"><!-- BEGIN app/views/descent/_shape.html.erb
+--><svg class="shape " viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+  <g class="shape__lines">
+      <line x1="12.0" y1="46.69" x2="30.04" y2="33.63" pathLength="1"/>
+      <line x1="12.0" y1="46.69" x2="14.42" y2="60.92" pathLength="1"/>
+      <line x1="14.42" y1="60.92" x2="18.04" y2="62.5" pathLength="1"/>
+      <line x1="18.04" y1="62.5" x2="39.7" y2="59.65" pathLength="1"/>
+      <line x1="39.7" y1="59.65" x2="88.0" y2="66.37" pathLength="1"/>
+  </g>
+  <g class="shape__stars">
+      
+      <circle class="shape__star" cx="12.0" cy="46.69" r="2.74" style="--i: 0"/>
+      
+      <circle class="shape__star" cx="30.04" cy="33.63" r="1.09" style="--i: 1"/>
+      
+      <circle class="shape__star" cx="14.42" cy="60.92" r="1.09" style="--i: 2"/>
+      
+      <circle class="shape__star" cx="18.04" cy="62.5" r="0.92" style="--i: 3"/>
+      
+      <circle class="shape__star" cx="39.7" cy="59.65" r="1.03" style="--i: 4"/>
+      
+      <circle class="shape__star" cx="88.0" cy="66.37" r="1.03" style="--i: 5"/>
+  </g>
+</svg>
+<!-- END app/views/descent/_shape.html.erb --></template>
+      <template id="shape-pisces"><!-- BEGIN app/views/descent/_shape.html.erb
+--><svg class="shape " viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+  <g class="shape__lines">
+      <line x1="88.0" y1="72.45" x2="82.3" y2="66.78" pathLength="1"/>
+      <line x1="82.3" y1="66.78" x2="76.63" y2="68.34" pathLength="1"/>
+      <line x1="76.63" y1="68.34" x2="75.95" y2="75.43" pathLength="1"/>
+      <line x1="75.95" y1="75.43" x2="83.33" y2="76.37" pathLength="1"/>
+      <line x1="83.33" y1="76.37" x2="88.0" y2="72.45" pathLength="1"/>
+      <line x1="76.63" y1="68.34" x2="67.61" y2="66.33" pathLength="1"/>
+      <line x1="67.61" y1="66.33" x2="45.85" y2="65.29" pathLength="1"/>
+      <line x1="45.85" y1="65.29" x2="39.62" y2="64.71" pathLength="1"/>
+      <line x1="39.62" y1="64.71" x2="34.85" y2="65.17" pathLength="1"/>
+      <line x1="34.85" y1="65.17" x2="27.4" y2="67.58" pathLength="1"/>
+      <line x1="27.4" y1="67.58" x2="22.17" y2="68.67" pathLength="1"/>
+      <line x1="22.17" y1="68.67" x2="12.0" y2="73.49" pathLength="1"/>
+      <line x1="12.0" y1="73.49" x2="20.6" y2="61.93" pathLength="1"/>
+      <line x1="20.6" y1="61.93" x2="27.37" y2="51.01" pathLength="1"/>
+      <line x1="27.37" y1="51.01" x2="35.51" y2="34.37" pathLength="1"/>
+      <line x1="35.51" y1="34.37" x2="36.61" y2="23.63" pathLength="1"/>
+  </g>
+  <g class="shape__stars">
+      
+      <circle class="shape__star" cx="88.0" cy="72.45" r="1.36" style="--i: 0"/>
+      
+      <circle class="shape__star" cx="82.3" cy="66.78" r="1.03" style="--i: 1"/>
+      
+      <circle class="shape__star" cx="76.63" cy="68.34" r="1.15" style="--i: 2"/>
+      
+      <circle class="shape__star" cx="75.95" cy="75.43" r="0.92" style="--i: 3"/>
+      
+      <circle class="shape__star" cx="83.33" cy="76.37" r="0.9" style="--i: 4"/>
+      
+      <circle class="shape__star" cx="67.61" cy="66.33" r="1.2" style="--i: 5"/>
+      
+      <circle class="shape__star" cx="45.85" cy="65.29" r="0.98" style="--i: 6"/>
+      
+      <circle class="shape__star" cx="39.62" cy="64.71" r="1.03" style="--i: 7"/>
+      
+      <circle class="shape__star" cx="34.85" cy="65.17" r="0.9" style="--i: 8"/>
+      
+      <circle class="shape__star" cx="27.4" cy="67.58" r="0.9" style="--i: 9"/>
+      
+      <circle class="shape__star" cx="22.17" cy="68.67" r="0.98" style="--i: 10"/>
+      
+      <circle class="shape__star" cx="12.0" cy="73.49" r="1.31" style="--i: 11"/>
+      
+      <circle class="shape__star" cx="20.6" cy="61.93" r="1.03" style="--i: 12"/>
+      
+      <circle class="shape__star" cx="27.37" cy="51.01" r="1.42" style="--i: 13"/>
+      
+      <circle class="shape__star" cx="35.51" cy="34.37" r="0.9" style="--i: 14"/>
+      
+      <circle class="shape__star" cx="36.61" cy="23.63" r="0.92" style="--i: 15"/>
+  </g>
+</svg>
+<!-- END app/views/descent/_shape.html.erb --></template>
+      <template id="shape-aries"><!-- BEGIN app/views/descent/_shape.html.erb
+--><svg class="shape " viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+  <g class="shape__lines">
+      <line x1="12.0" y1="25.6" x2="68.78" y2="50.09" pathLength="1"/>
+      <line x1="68.78" y1="50.09" x2="86.19" y2="65.56" pathLength="1"/>
+      <line x1="86.19" y1="65.56" x2="88.0" y2="74.4" pathLength="1"/>
+  </g>
+  <g class="shape__stars">
+      
+      <circle class="shape__star" cx="12.0" cy="25.6" r="1.42" style="--i: 0"/>
+      
+      <circle class="shape__star" cx="68.78" cy="50.09" r="2.3" style="--i: 1"/>
+      
+      <circle class="shape__star" cx="86.19" cy="65.56" r="1.97" style="--i: 2"/>
+      
+      <circle class="shape__star" cx="88.0" cy="74.4" r="1.26" style="--i: 3"/>
+  </g>
+</svg>
+<!-- END app/views/descent/_shape.html.erb --></template>
+      <template id="shape-canis-major"><!-- BEGIN app/views/descent/_shape.html.erb
+--><svg class="shape " viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+  <g class="shape__lines">
+      <line x1="88.0" y1="23.15" x2="59.09" y2="15.6" pathLength="1"/>
+      <line x1="59.09" y1="15.6" x2="30.21" y2="67.9" pathLength="1"/>
+      <line x1="30.21" y1="67.9" x2="42.04" y2="81.54" pathLength="1"/>
+      <line x1="30.21" y1="67.9" x2="12.0" y2="84.4" pathLength="1"/>
+  </g>
+  <g class="shape__stars">
+      
+      <circle class="shape__star" cx="88.0" cy="23.15" r="2.3" style="--i: 0"/>
+      <circle class="shape__glow" cx="59.09" cy="15.6" r="10.152000000000001"/>
+      <circle class="shape__star" cx="59.09" cy="15.6" r="4.23" style="--i: 1"/>
+      
+      <circle class="shape__star" cx="30.21" cy="67.9" r="2.41" style="--i: 2"/>
+      
+      <circle class="shape__star" cx="42.04" cy="81.54" r="2.58" style="--i: 3"/>
+      
+      <circle class="shape__star" cx="12.0" cy="84.4" r="2.08" style="--i: 4"/>
+  </g>
+</svg>
+<!-- END app/views/descent/_shape.html.erb --></template>
+      <template id="shape-canis-minor"><!-- BEGIN app/views/descent/_shape.html.erb
+--><svg class="shape " viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+  <g class="shape__lines">
+      <line x1="12.44" y1="88.0" x2="87.56" y2="12.0" pathLength="1"/>
+  </g>
+  <g class="shape__stars">
+      <circle class="shape__glow" cx="12.44" cy="88.0" r="7.632"/>
+      <circle class="shape__star" cx="12.44" cy="88.0" r="3.18" style="--i: 0"/>
+      
+      <circle class="shape__star" cx="87.56" cy="12.0" r="1.81" style="--i: 1"/>
+  </g>
+</svg>
+<!-- END app/views/descent/_shape.html.erb --></template>
+      <template id="shape-orion"><!-- BEGIN app/views/descent/_shape.html.erb
+--><svg class="shape " viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+  <g class="shape__lines">
+      <line x1="49.71" y1="12.0" x2="30.46" y2="21.83" pathLength="1"/>
+      <line x1="49.71" y1="12.0" x2="59.3" y2="25.99" pathLength="1"/>
+      <line x1="30.46" y1="21.83" x2="44.3" y2="57.95" pathLength="1"/>
+      <line x1="44.3" y1="57.95" x2="37.58" y2="88.0" pathLength="1"/>
+      <line x1="59.3" y1="25.99" x2="52.71" y2="51.62" pathLength="1"/>
+      <line x1="52.71" y1="51.62" x2="69.54" y2="82.31" pathLength="1"/>
+      <line x1="44.3" y1="57.95" x2="48.67" y2="55.07" pathLength="1"/>
+      <line x1="48.67" y1="55.07" x2="52.71" y2="51.62" pathLength="1"/>
+  </g>
+  <g class="shape__stars">
+      
+      <circle class="shape__star" cx="49.71" cy="12.0" r="1.53" style="--i: 0"/>
+      <circle class="shape__glow" cx="30.46" cy="21.83" r="7.512"/>
+      <circle class="shape__star" cx="30.46" cy="21.83" r="3.13" style="--i: 1"/>
+      
+      <circle class="shape__star" cx="59.3" cy="25.99" r="2.52" style="--i: 2"/>
+      
+      <circle class="shape__star" cx="44.3" cy="57.95" r="2.41" style="--i: 3"/>
+      
+      <circle class="shape__star" cx="37.58" cy="88.0" r="2.24" style="--i: 4"/>
+      
+      <circle class="shape__star" cx="52.71" cy="51.62" r="2.19" style="--i: 5"/>
+      <circle class="shape__glow" cx="69.54" cy="82.31" r="8.04"/>
+      <circle class="shape__star" cx="69.54" cy="82.31" r="3.35" style="--i: 6"/>
+      
+      <circle class="shape__star" cx="48.67" cy="55.07" r="2.47" style="--i: 7"/>
+  </g>
+</svg>
+<!-- END app/views/descent/_shape.html.erb --></template>
+      <template id="shape-taurus"><!-- BEGIN app/views/descent/_shape.html.erb
+--><svg class="shape " viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+  <g class="shape__lines">
+      <line x1="72.22" y1="66.94" x2="69.59" y2="60.76" pathLength="1"/>
+      <line x1="69.59" y1="60.76" x2="65.09" y2="55.54" pathLength="1"/>
+      <line x1="65.09" y1="55.54" x2="22.57" y2="23.18" pathLength="1"/>
+      <line x1="72.22" y1="66.94" x2="59.56" y2="64.26" pathLength="1"/>
+      <line x1="59.56" y1="64.26" x2="12.0" y2="47.27" pathLength="1"/>
+      <line x1="72.22" y1="66.94" x2="88.0" y2="76.82" pathLength="1"/>
+  </g>
+  <g class="shape__stars">
+      
+      <circle class="shape__star" cx="72.22" cy="66.94" r="1.42" style="--i: 0"/>
+      
+      <circle class="shape__star" cx="69.59" cy="60.76" r="1.31" style="--i: 1"/>
+      
+      <circle class="shape__star" cx="65.09" cy="55.54" r="1.47" style="--i: 2"/>
+      
+      <circle class="shape__star" cx="22.57" cy="23.18" r="2.47" style="--i: 3"/>
+      <circle class="shape__glow" cx="59.56" cy="64.26" r="6.984"/>
+      <circle class="shape__star" cx="59.56" cy="64.26" r="2.91" style="--i: 4"/>
+      
+      <circle class="shape__star" cx="12.0" cy="47.27" r="1.75" style="--i: 5"/>
+      
+      <circle class="shape__star" cx="88.0" cy="76.82" r="1.53" style="--i: 6"/>
+  </g>
+</svg>
+<!-- END app/views/descent/_shape.html.erb --></template>
+      <template id="shape-auriga"><!-- BEGIN app/views/descent/_shape.html.erb
+--><svg class="shape " viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+  <g class="shape__lines">
+      <line x1="57.72" y1="12.0" x2="24.88" y2="15.9" pathLength="1"/>
+      <line x1="24.88" y1="15.9" x2="22.13" y2="49.48" pathLength="1"/>
+      <line x1="22.13" y1="49.48" x2="51.43" y2="88.0" pathLength="1"/>
+      <line x1="51.43" y1="88.0" x2="77.87" y2="66.69" pathLength="1"/>
+      <line x1="77.87" y1="66.69" x2="57.72" y2="12.0" pathLength="1"/>
+  </g>
+  <g class="shape__stars">
+      <circle class="shape__glow" cx="57.72" cy="12.0" r="8.04"/>
+      <circle class="shape__star" cx="57.72" cy="12.0" r="3.35" style="--i: 0"/>
+      
+      <circle class="shape__star" cx="24.88" cy="15.9" r="2.36" style="--i: 1"/>
+      
+      <circle class="shape__star" cx="22.13" cy="49.48" r="1.97" style="--i: 2"/>
+      
+      <circle class="shape__star" cx="51.43" cy="88.0" r="2.47" style="--i: 3"/>
+      
+      <circle class="shape__star" cx="77.87" cy="66.69" r="1.91" style="--i: 4"/>
+  </g>
+</svg>
+<!-- END app/views/descent/_shape.html.erb --></template>
+      <template id="shape-gemini"><!-- BEGIN app/views/descent/_shape.html.erb
+--><svg class="shape " viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+  <g class="shape__lines">
+      <line x1="21.98" y1="20.69" x2="62.74" y2="46.99" pathLength="1"/>
+      <line x1="62.74" y1="46.99" x2="80.97" y2="55.97" pathLength="1"/>
+      <line x1="80.97" y1="55.97" x2="88.0" y2="55.59" pathLength="1"/>
+      <line x1="12.0" y1="34.35" x2="31.98" y2="58.33" pathLength="1"/>
+      <line x1="31.98" y1="58.33" x2="69.03" y2="79.31" pathLength="1"/>
+      <line x1="21.98" y1="20.69" x2="12.0" y2="34.35" pathLength="1"/>
+  </g>
+  <g class="shape__stars">
+      
+      <circle class="shape__star" cx="21.98" cy="20.69" r="2.52" style="--i: 0"/>
+      
+      <circle class="shape__star" cx="62.74" cy="46.99" r="1.75" style="--i: 1"/>
+      
+      <circle class="shape__star" cx="80.97" cy="55.97" r="1.81" style="--i: 2"/>
+      
+      <circle class="shape__star" cx="88.0" cy="55.59" r="1.59" style="--i: 3"/>
+      
+      <circle class="shape__star" cx="12.0" cy="34.35" r="2.8" style="--i: 4"/>
+      
+      <circle class="shape__star" cx="31.98" cy="58.33" r="1.47" style="--i: 5"/>
+      
+      <circle class="shape__star" cx="69.03" cy="79.31" r="2.36" style="--i: 6"/>
+  </g>
+</svg>
+<!-- END app/views/descent/_shape.html.erb --></template>
+      <template id="shape-monoceros"><!-- BEGIN app/views/descent/_shape.html.erb
+--><svg class="shape " viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+  <g class="shape__lines">
+      <line x1="88.0" y1="67.76" x2="75.74" y2="70.32" pathLength="1"/>
+      <line x1="75.74" y1="70.32" x2="38.19" y2="47.47" pathLength="1"/>
+      <line x1="38.19" y1="47.47" x2="12.0" y2="80.14" pathLength="1"/>
+      <line x1="38.19" y1="47.47" x2="72.21" y2="19.86" pathLength="1"/>
+      <line x1="72.21" y1="19.86" x2="80.28" y2="29.53" pathLength="1"/>
+  </g>
+  <g class="shape__stars">
+      
+      <circle class="shape__star" cx="88.0" cy="67.76" r="1.2" style="--i: 0"/>
+      
+      <circle class="shape__star" cx="75.74" cy="70.32" r="1.36" style="--i: 1"/>
+      
+      <circle class="shape__star" cx="38.19" cy="47.47" r="1.15" style="--i: 2"/>
+      
+      <circle class="shape__star" cx="12.0" cy="80.14" r="1.26" style="--i: 3"/>
+      
+      <circle class="shape__star" cx="72.21" cy="19.86" r="0.92" style="--i: 4"/>
+      
+      <circle class="shape__star" cx="80.28" cy="29.53" r="1.03" style="--i: 5"/>
+  </g>
+</svg>
+<!-- END app/views/descent/_shape.html.erb --></template>
+    <script type="application/json" id="descent-data">{"timing":{"fall_at":7000,"fall":380,"impact":1050,"modal_delay":5000},"archetypes":[{"slug":"innocent","name":"幼子","name_en":"Innocent","description":"幼子は、世界は基本的に安全で、人は信じるに値するという素朴な信頼から出発する元型。英雄の旅の始まりにあたり、守られた楽園のような安心感のなかで、周りの人や権威を疑わずに受け入れる。困難に出会うと、問題そのものを見ないようにしたり、誰かが救ってくれるのを待ったりしがちで、何より見捨てられることを恐れる。影の面では、都合の悪い現実を否認して目をそらし、自分も周りも危険にさらしてしまう。けれども裏切りや幻滅を経てもなお信頼を手放さないとき、幼子は成熟していく。傷つくことを知ったうえで世界と人を信じる「素朴でない信頼」に至れば、その楽観と誠実さは、周りの人の心をも支える力になる。信頼に値するものを見分け、誠実であり続けることが、この元型の課題である。","gift":"信頼、楽観","goal":"安全な場所にとどまる","color":"#ffe9a8","glyph":"幼","constellations":["ursa-minor","virgo","piscis-austrinus"]},{"slug":"orphan","name":"孤児","name_en":"Orphan","description":"孤児は、楽園を失ったところから旅を始める元型。見捨てられる、裏切られる、信じていたものに幻滅するといった経験によって目覚め、世界は思っていたほど安全ではないと知る。はじめは無力感に沈み、自分を問題の犠牲者として感じやすく、誰かに利用され搾取されることを恐れる。影の面では、被害者意識によって周りを操ったり、何も信じない皮肉屋になったりする。しかし孤児の課題は、痛みから逃げずに十分に感じきることにある。そうして自分の傷を認めたとき、助けを受け入れ、同じように傷ついた人と手を取り合うことを学ぶ。孤児がもたらすのは、甘い幻想に頼らない現実主義と、互いに助け合う力である。成熟した孤児は、依存から相互扶助へと歩みを進め、他者の苦しみにも手を差し伸べられるようになる。","gift":"現実主義、助け合う力","goal":"失った安全を取り戻す","color":"#9fb4d8","glyph":"孤","constellations":["ursa-major","andromeda","canis-minor"]},{"slug":"warrior","name":"戦士","name_en":"Warrior","description":"戦士は、目標を定め、困難や脅威に正面から立ち向かう元型。挑戦や脅威を前にして目覚め、勝つことを目指し、自分の弱さをさらすことを恐れる。問題に対しては、倒すべき相手として戦いを挑む。その贈り物は勇気と規律であり、境界線を引いて自分や大切な人を守る力でもある。はじめは自分のために戦い、勝つことそのものに夢中になるが、成長するにつれて主義や他者のために戦うようになる。影の面では、勝つためには手段を選ばない冷酷さや、異なる者を敵とみなす頑なさとして現れる。成熟した戦士は、本当に大切なもののためだけに戦うことを知り、暴力に頼らずとも自分の考えをはっきりと主張できるようになる。戦うべきときと引くべきときを見極めることが、この元型の課題である。","gift":"勇気、規律","goal":"勝つこと","color":"#ff6b5b","glyph":"戦","constellations":["hercules","perseus","canis-major","orion"]},{"slug":"caregiver","name":"援助者","name_en":"Caregiver","description":"援助者は、他者を守り、育て、世話をすることに喜びを見いだす元型。誰かの必要や自分が担う責任に気づいたときに目覚め、人を助けることを目指す。問題に出会うと、問題そのものや、それに傷ついた人の世話をしようとし、自分が利己的になることを恐れる。贈り物は思いやりと寛大さである。はじめは自分を犠牲にしてまで尽くしがちだが、やがて自分の世話と他者の世話の釣り合いをとることを学ぶ。影の面では、自己犠牲を誇る殉教者になったり、過干渉で相手の成長を妨げたり、罪悪感で人を縛ったりする。成熟した援助者は、自分を失うことなく惜しみなく与え、相手が自分の足で立てるよう支えることができる。自分も他人も損なわずに与えることが、この元型の課題である。","gift":"思いやり、寛大さ","goal":"人を助けること","color":"#7fe0b0","glyph":"援","constellations":["cancer","delphinus","aquarius","gemini"]},{"slug":"seeker","name":"探求者","name_en":"Seeker","description":"探求者は、今いる場所に満たされず、よりよい生き方を求めて旅に出る元型。疎外感や空虚さ、何かが足りないという感覚によって目覚め、周りに合わせるうちに自分を見失うことを恐れる。問題に対しては、そこから離れ、新しい場所へ向かうことで応える。贈り物は自立と志であり、まだ見ぬものへ向かって踏み出す勇気である。はじめはあちこちを探し回ってさまようが、やがて自分の道や天職を見つけ、さらに自分を超えるものを求める精神的な探求へと深まっていく。影の面では、完璧を求めるあまり何にも身を落ち着けられず、どこにいても満足できない姿として現れる。一つの答えにとどまらず問い続ける姿勢は、周りにも新しい地平を示す。深いところにある本当の自分に忠実であることが、この元型の課題である。","gift":"自立、志","goal":"よりよい生き方を探す","color":"#5fd0ff","glyph":"探","constellations":["bootes","cygnus","sagittarius"]},{"slug":"destroyer","name":"破壊者","name_en":"Destroyer","description":"破壊者は、喪失や苦しみ、終わりを通して人を変容させる元型。痛みや悲劇によって目覚め、停滞したまま、あるいは何も生まないまま消えてしまうことを恐れる。問題に対しては、それに自分を壊させ、古い自分が崩れることを受け入れる。はじめは喪失に混乱し、嘆くばかりだが、やがて死や別れを人生の一部として受け入れるようになる。その贈り物は、自分の限界を知る謙虚さと、起きたことをそのまま受け止める受容である。影の面では、自己破壊や依存症、あるいは他者を傷つけ壊すことへと向かう。成熟した破壊者は、役目を終えたものを自ら手放し、そこに新しい生命や道を開く。手放すことを学ぶことが、この元型の課題であり、変容と成長はその先にある。","gift":"謙虚さ、受容","goal":"変容し、成長すること","color":"#c06bff","glyph":"破","constellations":["leo","lupus","scorpius","cetus"]},{"slug":"lover","name":"求愛者","name_en":"Lover","description":"求愛者は、人や物事、場所、仕事などへの愛と情熱によって生きる元型。ときめきや強く惹かれる心によって目覚め、愛するものと一体になる至福を求め、愛を失いつながりが切れることを恐れる。問題に対してさえ愛をもって向き合い、関わり続けようとする。贈り物は情熱と、何かに深くコミットし続ける力である。はじめは自分の好きなものに素直に従い、やがて特定の相手と深く結びつく関係を築く。影の面では、誘惑や執着、嫉妬、恋愛への依存として現れ、相手や自分を縛ってしまう。成熟した求愛者は、分け隔てのない愛を知り、自分自身をも愛せるようになる。求愛者の愛は、人と人、人と世界とをつなぎ、共同体に温かさをもたらす。自分が本当に愛するものに従うことが、この元型の課題である。","gift":"情熱、関わり続ける力（コミットメント）","goal":"至福、一体になること","color":"#ff8fc0","glyph":"求","constellations":["lyra","pisces","taurus"]},{"slug":"creator","name":"創造者","name_en":"Creator","description":"創造者は、自分の内にあるものを形にし、自分らしい作品や人生を生み出す元型。空想やひらめき、想像のきざしによって目覚め、本物でないもの、借り物の生き方をすることを恐れる。問題に対しては、それを自分の一部として引き受け、創造の素材に変えていく。贈り物は個性と天職である。はじめはひらめきに心を開くところから始まり、やがて自分が本当に望むものを知り、ついには望む人生を大きな流れとともに創り出すようになる。影の面では、作り続けずにはいられない強迫や、仕事中毒として現れ、作ることが自分を追い詰めてしまう。創造者にとって、人生そのものが一つの作品であり、日々の選択がそれを形づくっていく。自分自身を創り、同時にありのままの自分を受け入れることが、この元型の課題である。","gift":"個性、天職","goal":"自分らしいものを生み出す","color":"#ffb35c","glyph":"創","constellations":["pegasus","auriga"]},{"slug":"ruler","name":"統治者","name_en":"Ruler","description":"統治者は、混乱の中に秩序をもたらし、自分の領域に責任を持つ元型。資源や調和、秩序が足りない状況によって目覚め、混沌を何より恐れる。問題に対しては、それを建設的に活かす道を探し、仕組みを整えて解決しようとする。贈り物は責任感と統率力である。はじめは自分の人生の状態に責任を持つことから始まり、やがて力をつけて周りの仕組みを整え、ついには持てるものを共同体のために活かす賢明な統治へと至る。影の面では、思い通りにならないものを抑えつける暴君や、支配そのものを求める欲として現れる。優れた統治者は、すべてを自分で抱え込まず、人それぞれの力が活きる場を整える。自分の人生に全責任を持ち、その力を周りの繁栄のために使うことが、この元型の課題である。","gift":"責任感、統率力","goal":"秩序","color":"#f2d27a","glyph":"統","constellations":["aquila","cassiopeia","cepheus"]},{"slug":"magician","name":"魔術師","name_en":"Magician","description":"魔術師は、意識や見方を変えることで現実そのものを変容させる元型。偶然の一致や不思議な体験によって目覚め、変容を目指す。問題に出会うと、それを打ち負かすのではなく、問題そのものを別のものへと変えてしまう。贈り物は、自分が変化を起こせると知る個人の力である。はじめは癒やしや魔法のような瞬間を経験し、やがて自分にも変化を起こす力があると気づき、ついにはすべてのつながりを理解して現実を変えるに至る。一方で、その力を悪用することを恐れ、影の面では人を操る悪い魔法使いとして現れる。魔術師にとって、内面の変化と外の世界の変化は切り離せないものである。自分を宇宙の大きな流れと調和させ、その力を癒やしと変容のために使うことが、この元型の課題である。","gift":"個人の力","goal":"変容","color":"#9d8bff","glyph":"魔","constellations":["aries","monoceros"]},{"slug":"sage","name":"賢者","name_en":"Sage","description":"賢者は、真実を求め、物事を深く理解しようとする元型。混乱や疑い、真実を知りたいという願いによって目覚め、欺かれることや幻想にとらわれることを恐れる。問題に対しては、距離をとって全体を見渡し、それを超えた視点に立とうとする。贈り物は知恵と、何ものにも執着しない自由である。はじめは唯一の正しい答えを求めるが、やがて物事の複雑さを知って相対的に見られるようになり、ついには矛盾をそのまま受け入れる知恵へと至る。影の面では、高みから人を冷たく裁く批評家や、現実から離れた象牙の塔にこもる姿として現れる。成熟した賢者の知恵は、答えを押しつけるのではなく、人が自ら気づくのを助ける。悟りに近づき、物事を深く理解することが、この元型の課題である。","gift":"知恵、執着しないこと","goal":"真実","color":"#c9e6ff","glyph":"賢","constellations":["libra","centaurus"]},{"slug":"fool","name":"道化師","name_en":"Fool","description":"道化師は、遊び心と笑いによって人生を楽しむ元型。退屈や生きている実感のなさによって目覚め、喜びと楽しさを求め、生き生きしていない状態を何より恐れる。問題に対しては、いたずらを仕掛けたり笑い飛ばしたりして、深刻さそのものを崩してしまう。贈り物は喜びと自由である。はじめは人生を遊びとして楽しみ、やがて機知でルールを破り周りを出し抜くようになり、ついにはその瞬間をまるごと生きる「賢い道化」に至る。影の面では、怠惰や享楽、責任から逃げる無責任さとして現れる。王の前でも真実を口にできる道化師は、硬くなった秩序に風穴を開ける。道化師の笑いは、重苦しい場に軽やかさを取り戻させる。流れを信頼して今を生きることが、この元型の課題である。","gift":"喜び、自由","goal":"楽しむこと、喜び","color":"#b6f06a","glyph":"道","constellations":["corvus","capricornus"]}],"constellations":[{"slug":"ursa-major","name":"おおぐま座","name_en":"Ursa Major","archetype_note":"姿を変えられ、居場所を追われる","visibility":"春。4〜5月ごろの夜8〜9時ごろ、北の空高くに見えます。北の空低くなる秋の宵以外は、一年を通して見つけやすい星座です。","myth":"ギリシャ神話の一説では、おおぐま座は月の女神アルテミスに仕えたニンフのカリスト。ゼウスに愛されて息子アルカスを産みましたが、ゼウスの妻ヘラの怒りで熊に変えられ、森をさまよいました。成長したアルカスが、母と知らずに熊を射ようとしたとき、ゼウスが2人を天に上げたといいます。","season_name":"春","archetype":"orphan"},{"slug":"ursa-minor","name":"こぐま座","name_en":"Ursa Minor","archetype_note":"母を知らずに育った子の、まっすぐさ","visibility":"一年中、北の空に見えます。春から夏の宵には、北極星の上に高く昇ります。","myth":"ギリシャ神話の一説では、こぐま座はカリストの息子アルカス。熊になった母と知らずに弓を向けたところを、ゼウスに止められ、母とともに天に上げられました。","season_name":"春","archetype":"innocent"},{"slug":"leo","name":"しし座","name_en":"Leo","archetype_note":"誰にも止められない、圧倒的な暴威","visibility":"春。4月ごろの夜8時ごろ、南の空高くに見えます。","myth":"ギリシャ神話の一説では、ネメアの谷に住み、人々を襲った獅子。その皮は刃物も矢も通しませんでした。英雄ヘラクレスは、十二の功業の最初の試練として、素手で獅子を絞め倒し、その皮を鎧として身にまといました。","season_name":"春","archetype":"destroyer"},{"slug":"virgo","name":"おとめ座","name_en":"Virgo","archetype_note":"人の善意と正義を、最後まで信じ続ける","visibility":"春。5月ごろの夜8〜9時ごろ、南の空に見えます。","myth":"ギリシャ神話の一説では、正義の女神アストライア。人間の心が時代とともに荒れていき、神々が次々と天へ去っても、最後まで地上に残って正義を説き続けました。農業の女神デメテルの娘ペルセポネとする説もあります。","season_name":"春","archetype":"innocent"},{"slug":"libra","name":"てんびん座","name_en":"Libra","archetype_note":"感情に流されず、公正に見極める","visibility":"春の終わりから夏のはじめ。6月ごろの夜8時ごろ、南の空の低めに見えます。","myth":"ギリシャ神話の一説では、正義の女神アストライアが、人々の善悪を量るのに使った天秤。アストライアが天に去ったあと、天秤もそのそばに置かれました。","season_name":"春","archetype":"sage"},{"slug":"corvus","name":"からす座","name_en":"Corvus","archetype_note":"その場しのぎで取り繕う、憎めないずる賢さ","visibility":"春。5月ごろの夜8時ごろ、南の空の低めに見えます。","myth":"ギリシャ神話の一説では、太陽神アポロンの使いの白いカラス。コップを持って泉へ水をくみに行かされましたが、道草をして遅れ、水蛇に邪魔されたと嘘の言い訳をしました。嘘を見抜いたアポロンは、カラスを黒くし、コップ、水蛇とともに天に上げたといいます。","season_name":"春","archetype":"fool"},{"slug":"bootes","name":"うしかい座","name_en":"Boötes","archetype_note":"目指すものを、どこまでも追い続ける","visibility":"春。5〜6月ごろの夜8時ごろ、頭の上近くに見えます。","myth":"アークトゥルスは「熊の番人」という意味。おおぐま座を追いかけるように、北の空を巡る牛飼いの姿とされます。カリストの息子アルカスとする説や、鋤を発明した農夫とする説もあります。","season_name":"春","archetype":"seeker"},{"slug":"cancer","name":"かに座","name_en":"Cancer","archetype_note":"かなわない相手でも、主のために飛び込む","visibility":"春。3月ごろの夜8時ごろ、南の空高くに見えます。","myth":"ギリシャ神話の一説では、英雄ヘラクレスが怪物ヒュドラと戦っていたとき、女神ヘラが加勢に送ったカニ。ヘラクレスの足を挟もうとしましたが、あっけなく踏みつぶされました。ヘラはその働きをたたえ、カニを星座にしたといいます。","season_name":"春","archetype":"caregiver"},{"slug":"centaurus","name":"ケンタウルス座","name_en":"Centaurus","archetype_note":"知恵と技を、次の世代の英雄たちに伝える","visibility":"春。5月ごろの夜9時ごろ、南の地平線近くに、上半身だけが見えます。","myth":"ギリシャ神話の一説では、半人半馬のケンタウロス族でただひとり賢く穏やかだったケイロン。医術や音楽、狩りに通じ、イアソンなど多くの英雄を育てました。ヘラクレスの毒矢を誤って受け、不死の身のため死ねずに苦しみ続けた末、不死を手放して天に上げられたといいます。","season_name":"春","archetype":"sage"},{"slug":"lupus","name":"おおかみ座","name_en":"Lupus","archetype_note":"人の道を外れ、獣になる","visibility":"春の終わりから夏のはじめ。6月ごろの夜8〜9時ごろ、南の地平線近くに見えます。","myth":"古代ギリシャでは名前のない獣とされ、ケンタウルスが槍で突いて祭壇へ捧げようとする姿で描かれました。一説では、アルカディアの王リュカオン。旅人に化けて訪れたゼウスが本当に神なのかを試そうと、人の肉を料理に出したため、怒ったゼウスに狼に変えられたといいます。リュカオンを、おおぐま座のカリストの父とする説もあります。","season_name":"春","archetype":"destroyer"},{"slug":"cygnus","name":"はくちょう座","name_en":"Cygnus","archetype_note":"失ったものを、あきらめずに探し続ける","visibility":"夏から秋のはじめ。8月下旬〜9月ごろの夜8〜9時ごろ、頭の真上近くに見えます。","myth":"ギリシャ神話の一説では、ゼウスがスパルタの王妃レダに近づくために化けた白鳥。別の説では、太陽の馬車を暴走させて川に落ちた親友パエトンの亡骸を探し、何度も川に潜り続けたキュクノス。その姿を哀れんだ神によって白鳥に変えられたといいます。","season_name":"夏","archetype":"seeker"},{"slug":"aquila","name":"わし座","name_en":"Aquila","archetype_note":"神々の王の権威を、空から体現する","visibility":"夏。8〜9月ごろの夜8時ごろ、南の空高くに見えます。","myth":"ギリシャ神話の一説では、神々の王ゼウスの雷を運ぶ鷲。ゼウス自身が鷲に姿を変え、トロイアの美少年ガニュメデスをさらって、オリュンポスへ連れて行ったともいいます。","season_name":"夏","archetype":"ruler"},{"slug":"lyra","name":"こと座","name_en":"Lyra","archetype_note":"愛する人のためなら、死の国へも下りていく","visibility":"夏。8月ごろの夜8〜9時ごろ、頭の真上近くに見えます。","myth":"ギリシャ神話の一説では、竪琴の名手オルフェウスが、太陽神アポロンから贈られた竪琴。毒蛇にかまれて死んだ妻エウリュディケを取り戻すため、オルフェウスは冥界へ下りました。その音色に心を動かされた冥界の王ハデスと妃ペルセポネは、「地上に出るまで振り返らない」という約束で妻を返します。けれどオルフェウスは、出口を目前にして振り返ってしまいました。","season_name":"夏","archetype":"lover"},{"slug":"delphinus","name":"いるか座","name_en":"Delphinus","archetype_note":"誰かと誰かを結び、困った人を背に乗せる","visibility":"夏の終わり。9月ごろの夜8時ごろ、南の空高くに見えます。","myth":"ギリシャ神話の一説では、海神ポセイドンの使いのイルカ。ポセイドンの求婚から逃げて隠れていた海の女神アンフィトリテを見つけ出し、説得して連れ帰りました。別の説では、船乗りに海へ投げ込まれた詩人アリオンを、その歌声に引き寄せられて背に乗せ、救ったイルカです。","season_name":"夏","archetype":"caregiver"},{"slug":"scorpius","name":"さそり座","name_en":"Scorpius","archetype_note":"驕る者を罰する、小さくも致命的な一撃","visibility":"夏。7月ごろの夜8〜9時ごろ、南の空の低めに見えます。","myth":"ギリシャ神話の一説では、オリオンが「地上の獣をすべて狩り尽くす」と豪語したことに怒った大地の女神ガイアが送ったサソリ。その毒針で、巨人の猟師オリオンを倒しました。","season_name":"夏","archetype":"destroyer"},{"slug":"sagittarius","name":"いて座","name_en":"Sagittarius","archetype_note":"遠くの的を見定め、矢を放つ","visibility":"夏。8月ごろの夜8時ごろ、南の空の低いところに見えます。","myth":"上半身が人、下半身が馬のケンタウロスが弓を引く姿で、矢の先は、さそり座の心臓アンタレスに向けられています。賢いケンタウロスのケイロンとする説や、牧神パーンの息子で弓矢を発明したクロトスとする説があります。","season_name":"夏","archetype":"seeker"},{"slug":"hercules","name":"ヘルクレス座","name_en":"Hercules","archetype_note":"罪をつぐなうために、試練に立ち向かい続ける力","visibility":"夏。7月ごろの夜8〜9時ごろ、頭の真上近くに見えます。","myth":"ギリシャ神話の一説では、ヘラクレスはゼウスの子。ゼウスの妻ヘラに憎まれ、狂気を吹き込まれて自分の家族を手にかけてしまいます。その罪をつぐなうため、ネメアの獅子退治や怪物ヒュドラ退治など、十二の功業を成し遂げました。","season_name":"夏","archetype":"warrior"},{"slug":"cassiopeia","name":"カシオペヤ座","name_en":"Cassiopeia","archetype_note":"威厳、誇り、国を預かる責任。","visibility":"秋。11月ごろの夜8〜9時ごろ、北の空高くに見えます。北極星に近いので、本州以北では、一年中、地平線に沈みません。","myth":"ギリシャ神話の一説では、カシオペヤはエチオピアの王妃で、アンドロメダの母。「娘は海のニンフたちより美しい」と自慢したことで海神ポセイドンの怒りを買い、国には怪物が送られ、娘は生贄にされかけました（英雄ペルセウスが救います）。\n王妃は罰として天で椅子に座らされ、北極星のまわりを回りながら、ときに逆さまの姿になるといいます。","season_name":"秋","archetype":"ruler"},{"slug":"cepheus","name":"ケフェウス座","name_en":"Cepheus","archetype_note":"国を預かる責任、王としての決断","visibility":"秋。10月ごろの夜8〜9時ごろ、北の空高くに見えます。北極星に近いので、本州以北では、ほぼ一年中、地平線に沈みません。","myth":"ギリシャ神話の一説では、ケフェウスはエチオピアの王で、カシオペヤの夫、アンドロメダの父。王妃の自慢が海神ポセイドンの怒りを買い、国が怪物に襲われると、神託に従って娘を生贄に差し出すことを受け入れました。","season_name":"秋","archetype":"ruler"},{"slug":"andromeda","name":"アンドロメダ座","name_en":"Andromeda","archetype_note":"親の過ちの代償を負わされる、無力さ","visibility":"秋。11月ごろの夜8〜9時ごろ、頭の真上近くに見えます。","myth":"ギリシャ神話の一説では、アンドロメダはエチオピアの王女。母カシオペヤの自慢が海神ポセイドンの怒りを買い、海の怪物への生贄として、海岸の岩に鎖でつながれました。通りかかった英雄ペルセウスが怪物を倒して救い、のちに彼の妻となります。","season_name":"秋","archetype":"orphan"},{"slug":"pegasus","name":"ペガスス座","name_en":"Pegasus","archetype_note":"蹄のひと蹴りで霊感の泉を湧かせる、自由な翼","visibility":"秋。10月ごろの夜8〜9時ごろ、南の空高く、頭の真上近くに見えます。","myth":"ギリシャ神話の一説では、英雄ペルセウスが怪物メドゥーサの首を切り落としたとき、その血から生まれた翼のある天馬。のちに英雄ベレロフォンが、女神アテナから授かった黄金の手綱でペガススを乗りこなし、怪物退治で活躍します。けれどベレロフォンが思い上がり、神々の住むオリュンポスへ飛ぼうとすると、ゼウスが放ったアブに刺されたペガススは彼を振り落とし、ひとり天へ昇っていきました。","season_name":"秋","archetype":"creator"},{"slug":"perseus","name":"ペルセウス座","name_en":"Perseus","archetype_note":"勇気、試練を越える力、救う意志","visibility":"秋の終わりから冬。12月の夜8時ごろ、北東の空高くに見えます。","myth":"ギリシャ神話の一説では、ペルセウスはゼウスの子。神々から翼のあるサンダル、姿を消す兜、磨かれた盾を借りて、見た者を石に変える怪物メドゥーサを退治しました。その帰り道、岩に鎖でつながれたアンドロメダを見つけ、海の怪物を倒して救い出します。","season_name":"秋","archetype":"warrior"},{"slug":"cetus","name":"くじら座","name_en":"Cetus","archetype_note":"神の怒りを代わりに振るう、圧倒的な力","visibility":"秋。11〜12月の夜、南の空に大きく横たわります。","myth":"ギリシャ神話の一説では、海神ポセイドンが、王妃カシオペヤの自慢への罰としてエチオピアに送った怪物ケートス。生贄のアンドロメダを襲おうとしたところを、英雄ペルセウスにメドゥーサの首を見せられ、石になりました。","season_name":"秋","archetype":"destroyer"},{"slug":"capricornus","name":"やぎ座","name_en":"Capricornus","archetype_note":"慌てぶりで笑いを誘い、それでも生き延びる","visibility":"秋のはじめ。9月ごろの夜8時ごろ、南の空の低いところに見えます。","myth":"ギリシャ神話の一説では、やぎ座は牧神パーンの姿。神々の宴を怪物テュポンが襲ったとき、パーンは慌てて魚に化けて川へ逃げようとしましたが、うまくいかず、上半身はヤギ、下半身は魚という姿になってしまいました。","season_name":"秋","archetype":"fool"},{"slug":"aquarius","name":"みずがめ座","name_en":"Aquarius","archetype_note":"神々に仕え、注ぎ続ける","visibility":"秋。10月ごろの夜8時ごろ、南の空に見えます。","myth":"ギリシャ神話の一説では、みずがめ座はトロイアの美少年ガニュメデス。ゼウスが鷲に姿を変えてさらい、オリュンポスで神々に酒を注ぐ役目を与えました。","season_name":"秋","archetype":"caregiver"},{"slug":"piscis-austrinus","name":"みなみのうお座","name_en":"Piscis Austrinus","archetype_note":"与えられるものを、素直に受け取る","visibility":"秋。10〜11月の夜、南の空の低いところに見えます。本州では、高さは地平線から25度ほどです。","myth":"みずがめ座からこぼれる水を、口を開けて飲む大きな魚とされています。女神を水から救った魚で、うお座の2匹の魚の親だとする説もあります。","season_name":"秋","archetype":"innocent"},{"slug":"pisces","name":"うお座","name_en":"Pisces","archetype_note":"離れないように結び合う、愛と絆","visibility":"秋。11月ごろの夜、ペガスス座の四辺形の南から東にかけて見えます。","myth":"ギリシャ神話の一説では、美の女神アフロディテと息子エロスが、怪物テュポンから逃れるために魚に姿を変えた姿。川に飛び込むとき、はぐれないように互いの体をリボンで結び合いました。","season_name":"秋","archetype":"lover"},{"slug":"aries","name":"おひつじ座","name_en":"Aries","archetype_note":"決まっていた運命を、不思議な力で変える","visibility":"秋の終わりから冬のはじめ。12月ごろの夜8時ごろ、南の空高くに見えます。","myth":"ギリシャ神話の一説では、継母の策略で生贄にされかけた兄妹プリクソスとヘレを背に乗せ、空を飛んで救い出した金毛の羊。妹のヘレは途中で海に落ちてしまい、兄だけが遠いコルキスの地にたどり着きました。羊の金の毛皮は、のちに英雄イアソンたちのアルゴ船の冒険の目的になります。","season_name":"秋","archetype":"magician"},{"slug":"canis-major","name":"おおいぬ座","name_en":"Canis Major","archetype_note":"決して獲物を逃さない、狙ったものを追い続ける力","visibility":"冬。2月ごろの夜8時ごろ、南の空に見えます。1月なら夜9〜10時ごろ、南東から南の空に。","myth":"ギリシャ神話の一説では、オリオンが連れていた猟犬。別の説では、ゼウスがエウロペに贈った、どんな獲物も逃さない猟犬ライラプス。決して捕まらない狐を追い続けたため、終わらない追いかけっこを見かねたゼウスが両者を石に変え、犬だけを天に上げたといいます。","season_name":"冬","archetype":"warrior"},{"slug":"canis-minor","name":"こいぬ座","name_en":"Canis Minor","archetype_note":"主を失い、居場所をなくす","visibility":"冬。2月ごろの夜8時ごろ、南の空の高めに見えます。","myth":"ギリシャ神話の一説では、オリオンのもう一匹の猟犬。別の説では、狩人アクタイオンの猟犬。アクタイオンは女神アルテミスの水浴びを見てしまい、鹿に変えられ、自分の猟犬たちに襲われました。主人を失った犬は、いつまでも主人の帰りを待っていたといいます。","season_name":"冬","archetype":"orphan"},{"slug":"orion","name":"オリオン座","name_en":"Orion","archetype_note":"強さ、狩る力、誇り","visibility":"冬。12月上旬の夜は東の空に。冬が深まると、同じ時刻でも南寄りに見えます。","myth":"ギリシャ神話の一説では、オリオンは海神ポセイドンの子とされる巨人の猟師。オリオンが「地上の獣をすべて狩り尽くす」と豪語したところ、大地の女神ガイアの怒りを買い、ガイアが送った一匹のサソリに刺されて倒されました。","season_name":"冬","archetype":"warrior"},{"slug":"taurus","name":"おうし座","name_en":"Taurus","archetype_note":"恋のためなら、姿を変えることもいとわない情熱","visibility":"冬のはじめ。1月ごろの夜8時ごろ、南の空高くに見えます。12月なら、夜8時ごろ東の空高くに。","myth":"ギリシャ神話の一説では、ゼウスが変身した白い牡牛。フェニキアの王女エウロペに近づくため、おとなしい牛のふりをして背に乗せ、そのまま海を渡ってクレタ島へ連れ去りました。","season_name":"冬","archetype":"lover"},{"slug":"auriga","name":"ぎょしゃ座","name_en":"Auriga","archetype_note":"不自由を、工夫と発明で越えていく","visibility":"冬。1月ごろの夜8時ごろ、頭の真上近くに見えます。","myth":"ギリシャ神話の一説では、アテナイの王エリクトニオス。足が不自由だったため、4頭の馬が引く戦車を発明し、自在に駆け回りました。ゼウスはその知恵をたたえ、星座にしたといいます。胸に抱くヤギは、幼いゼウスに乳を与えて育てたヤギ、アマルテイアとされています。","season_name":"冬","archetype":"creator"},{"slug":"gemini","name":"ふたご座","name_en":"Gemini","archetype_note":"自分のものを分け与えてでも、ともにいる","visibility":"冬の終わりから春のはじめ。2月ごろの夜8時ごろ、頭の真上近くに見えます。","myth":"ギリシャ神話の一説では、スパルタの王妃レダの双子の息子。弟ポルックスはゼウスの子で不死、兄カストルは人間の父の子で、死すべき運命でした。カストルが戦いで命を落とすと、ポルックスはゼウスに自分の不死を兄と分け合いたいと願い、2人は天でずっと一緒にいることになりました。","season_name":"冬","archetype":"caregiver"},{"slug":"monoceros","name":"いっかくじゅう座","name_en":"Monoceros","archetype_note":"毒を清め、変える不思議な力","visibility":"冬。2月ごろの夜8時ごろ、南の空に見えます。","myth":"17世紀にヨーロッパで作られた新しい星座で、ギリシャ神話はありません。一角獣（ユニコーン）は中世ヨーロッパの伝説の生き物で、その角には毒を清める力があるとされ、清らかな乙女にだけ心を許すと言い伝えられました。","season_name":"冬","archetype":"magician"}]}</script>
+
+    <script>
+    (() => {
+      "use strict"
+
+      const data = JSON.parse(document.getElementById("descent-data").textContent)
+      const archetypes = new Map(data.archetypes.map((a) => [a.slug, a]))
+      const constellations = new Map(data.constellations.map((c) => [c.slug, c]))
+      const app = document.getElementById("app")
+
+      const esc = (value) => String(value ?? "").replace(/[&<>"']/g, (ch) =>
+        ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[ch])
+      const html = (id) => document.getElementById(id)?.innerHTML ?? ""
+      const avatar = () => html("avatar")
+      const shape = (slug) => html(`shape-${slug}`)
+      const arcStyle = (a) => `--arc: ${esc(a.color)}`
+      const timing = data.timing   // DescentHelper::DESCENT_TIMING（Rails 版と同じ値）
+      const stageStyle = (a) => `${arcStyle(a)}; --charge-ms: ${Number(timing.fall_at)}ms; --fall-ms: ${Number(timing.fall)}ms`
+
+      // ---- 初期画面: アバターと元型一覧 ----
+      function home() {
+        document.title = "元型を選ぶ | 星座アーキタイプ降臨"
+        const cards = data.archetypes.map((a) => {
+          const count = a.constellations.length
+          const inner = `
+            <span class="arc-card__glyph" aria-hidden="true">${esc(a.glyph)}</span>
+            <span class="arc-card__name">${esc(a.name)}</span>
+            <span class="arc-card__en">${esc(a.name_en)}</span>
+            <span class="arc-card__count">${count ? `星座 ${count}` : "星座なし"}</span>`
+          return count
+            ? `<li><a class="arc-card" href="#/archetypes/${esc(a.slug)}" style="${arcStyle(a)}">${inner}</a></li>`
+            : `<li><span class="arc-card is-disabled" style="${arcStyle(a)}">${inner}</span></li>`
+        }).join("")
+        return `
+          <main class="descent-page">
+            <section class="descent-hero">
+              <p class="descent-hero__speech">どの元型を、その身に降ろしますか？</p>
+              ${avatar()}
+            </section>
+            ${html("about")}
+            <h1 class="descent-heading">元型を選ぶ</h1>
+            <ul class="arc-grid">${cards}</ul>
+          </main>`
+      }
+
+      // ---- 元型を選んだあと: その元型の星座一覧 ----
+      function archetypePage(a) {
+        document.title = `${a.name}の星座 | 星座アーキタイプ降臨`
+        const cards = a.constellations.map((slug) => constellations.get(slug)).map((c) => `
+          <li>
+            <a class="con-card" href="#/constellations/${esc(c.slug)}">
+              ${shape(c.slug).replace('class="shape ', 'class="shape con-card__shape ')}
+              <span class="con-card__name">${esc(c.name)}</span>
+              <span class="con-card__meta">${esc(c.season_name)}・${esc(c.name_en)}</span>
+              ${c.archetype_note ? `<span class="con-card__note">${esc(c.archetype_note)}</span>` : ""}
+            </a>
+          </li>`).join("")
+        return `
+          <main class="descent-page" style="${arcStyle(a)}">
+            <section class="descent-hero descent-hero--small">
+              <p class="descent-hero__speech">${esc(a.name)}を宿す星座を選んでください</p>
+              ${avatar()}
+            </section>
+            <div class="descent-heading-row">
+              <h1 class="descent-heading">
+                <span class="descent-heading__glyph" aria-hidden="true">${esc(a.glyph)}</span>${esc(a.name)}の星座
+              </h1>
+              <a class="descent-back" href="#/">← 元型を選び直す</a>
+            </div>
+            ${a.gift ? `<p class="descent-lead">ギフト：${esc(a.gift)}</p>` : ""}
+            <ul class="con-grid">${cards}</ul>
+          </main>`
+      }
+
+      // ---- 降臨: 星座にタッチすると元型がズドンと降りてくる ----
+      function stagePage(c, a) {
+        document.title = `${c.name}から${a.name}を降ろす | 星座アーキタイプ降臨`
+        const item = (label, text) => text ? `<div><dt>${esc(label)}</dt><dd>${esc(text)}</dd></div>` : ""
+        return `
+          <main class="stage" style="${stageStyle(a)}">
+            <div class="stage__flash" aria-hidden="true"></div>
+            <div class="stage__quake">
+              <div class="stage__top">
+                <a class="descent-back" href="#/archetypes/${esc(a.slug)}">← ${esc(a.name)}の星座</a>
+                <h1 class="stage__title">${esc(c.name)}</h1>
+              </div>
+              <button type="button" class="stage__sky" aria-label="${esc(c.name)}にタッチして、${esc(a.name)}を降ろす">
+                ${shape(c.slug)}
+                <span class="stage__hint">星座にタッチ</span>
+              </button>
+              <div class="stage__beam" aria-hidden="true"></div>
+              <div class="stage__ground">
+                <div class="stage__emblem" aria-hidden="true"><span class="stage__emblem-glyph">${esc(a.glyph)}</span></div>
+                <span class="stage__ring" aria-hidden="true"></span>
+                <span class="stage__ring stage__ring--late" aria-hidden="true"></span>
+                ${avatar()}
+              </div>
+              <section class="revelation" aria-live="polite" hidden>
+                <p class="revelation__from">${esc(c.name)}より</p>
+                <h2 class="revelation__name">${esc(a.name)}<span class="revelation__en">${esc(a.name_en)}</span></h2>
+                <p class="revelation__catch">があなたに降臨した</p>
+                <dl class="revelation__list">
+                  ${item(`この星座の${a.name}`, c.archetype_note)}${item("ギフト", a.gift)}${item("目指すもの", a.goal)}
+                </dl>
+                <section class="revelation__detail" id="constellation-detail" hidden>
+                  <h3 class="revelation__detail-title">${esc(c.name)}について</h3>
+                  <dl class="revelation__list">
+                    <div>
+                      <dt>見える季節</dt>
+                      <dd><span class="revelation__season">${esc(c.season_name)}の星座</span>${c.visibility ? `<span>${esc(c.visibility)}</span>` : ""}</dd>
+                    </div>
+                    <div><dt>神話</dt><dd>${c.myth ? `<span>${esc(c.myth)}</span>` : "未登録"}</dd></div>
+                  </dl>
+                </section>
+                <section class="revelation__detail" id="archetype-detail" hidden>
+                  <h3 class="revelation__detail-title">${esc(a.name)}の解説</h3>
+                  <div class="revelation__text">${a.description ? a.description.split(/\n{2,}/).map((p) => `<p>${esc(p).replace(/\n/g, "<br>")}</p>`).join("") : "<p>未登録</p>"}</div>
+                </section>
+                <div class="revelation__actions">
+                  <button type="button" class="revelation__button" aria-expanded="false" aria-controls="constellation-detail"
+                          data-panel-button data-open-label="星座の神話" data-close-label="神話を閉じる">星座の神話</button>
+                  <a class="revelation__button revelation__button--ghost" href="#/archetypes/${esc(a.slug)}">ほかの星座</a>
+                  <button type="button" class="revelation__button revelation__button--ghost" aria-expanded="false" aria-controls="archetype-detail"
+                          data-panel-button data-open-label="元型の解説" data-close-label="解説を閉じる">元型の解説</button>
+                </div>
+              </section>
+            </div>
+          </main>`
+      }
+
+      // 段階ごとにクラスを付け、動きは CSS に任せる（Rails 版の descent_controller.js と同じ）
+      // 時間は埋め込んだ timing（DescentHelper::DESCENT_TIMING）から決める
+      const LANDED_AT = timing.fall_at + timing.fall
+      const PHASES = [
+        ["is-charging", 0], ["is-falling", timing.fall_at], ["is-landed", LANDED_AT],
+        ["is-revealed", LANDED_AT + timing.impact + timing.modal_delay]
+      ]
+      const REDUCED_PHASES = [["is-charging", 0], ["is-falling", 0], ["is-landed", 0], ["is-revealed", 300]]
+      let timers = []
+      const clearTimers = () => { timers.forEach(clearTimeout); timers = [] }
+
+      function setupStage() {
+        const stage = app.querySelector(".stage")
+        const sky = stage.querySelector(".stage__sky")
+        const result = stage.querySelector(".revelation")
+        const panels = [...stage.querySelectorAll(".revelation__detail")]
+        const panelButtons = [...stage.querySelectorAll("[data-panel-button]")]
+        let summoned = false
+
+        // 「星座の神話」（見える季節と神話）と「元型の解説」を出し入れする。開くのはどちらか一方だけ
+        const showPanel = (id) => {
+          panels.forEach((p) => { p.hidden = p.id !== id })
+          panelButtons.forEach((b) => {
+            const open = b.getAttribute("aria-controls") === id
+            b.setAttribute("aria-expanded", String(open))
+            b.textContent = open ? b.dataset.closeLabel : b.dataset.openLabel
+          })
+        }
+
+        const enter = (name) => {
+          stage.classList.add(name)
+          if (name === "is-landed") navigator.vibrate?.([60, 40, 120])
+          if (name === "is-revealed") {
+            result.hidden = false
+            result.querySelector("button")?.focus({ preventScroll: true })
+          }
+        }
+        const summon = () => {
+          if (summoned) return
+          summoned = true
+          sky.disabled = true
+          const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+          timers = (reduced ? REDUCED_PHASES : PHASES).map(([name, delay]) => setTimeout(() => enter(name), delay))
+        }
+        const clear = () => {
+          clearTimers()
+          summoned = false
+          stage.classList.remove(...PHASES.map(([name]) => name))
+          result.hidden = true
+          showPanel(null)
+          sky.disabled = false
+        }
+
+        sky.addEventListener("click", summon)
+        panelButtons.forEach((b) => b.addEventListener("click", () => {
+          const id = b.getAttribute("aria-controls")
+          showPanel(stage.querySelector(`#${id}`).hidden ? id : null)
+        }))
+        stage.clearDescent = clear
+      }
+
+      // ---- 画面の切り替え（#/ … のハッシュで決める） ----
+      function route() {
+        clearTimers()
+        const [, kind, slug] = location.hash.match(/^#\/(archetypes|constellations)\/([\w-]+)$/) || []
+        const archetype = kind === "archetypes" && archetypes.get(slug)
+        const constellation = kind === "constellations" && constellations.get(slug)
+
+        if (archetype) {
+          app.innerHTML = archetypePage(archetype)
+        } else if (constellation) {
+          app.innerHTML = stagePage(constellation, archetypes.get(constellation.archetype))
+          setupStage()
+        } else {
+          app.innerHTML = home()
+        }
+        window.scrollTo(0, 0)
+      }
+
+      // 「元型とは」のモーダル（Rails 版の dialog_controller.js と同じ動き）
+      document.addEventListener("click", (e) => {
+        const dialog = app.querySelector(".about-arc__dialog")
+        if (!dialog) return
+        if (e.target.closest(".about-arc__open")) dialog.showModal()
+        else if (e.target.closest(".about-arc__close") || e.target === dialog) dialog.close()
+      })
+
+      window.addEventListener("hashchange", route)
+      window.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") app.querySelector(".stage")?.clearDescent?.()
+      })
+      route()
+    })()
+    </script>
+  </body>
+</html>
+<!-- END app/views/descent/export.html.erb -->
