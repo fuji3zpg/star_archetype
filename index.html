@@ -746,8 +746,6 @@ button.sky-card:hover, button.sky-card:focus-visible { transform: translateY(-3p
 
 html.is-sky-finder, html.is-sky-finder body { overflow: hidden; }
 .sky-finder { position: fixed; inset: 0; z-index: 60; background: #050820; touch-action: none; }
-.sky-finder__video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; }
-.sky.has-camera .sky-finder__video { opacity: 1; }
 .sky-finder__canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; }
 .sky.is-captured .sky-finder__canvas { cursor: pointer; }
 .sky-finder__top {
@@ -940,7 +938,7 @@ html.is-sky-finder, html.is-sky-finder body { overflow: hidden; }
     <div class="sky-start__body">
       <p class="sky-eyebrow">FIND A CONSTELLATION</p>
       <h1 class="sky-title">夜空で星座を探す</h1>
-      <p class="sky-lead">現在地と時刻から、いまの空にある星座を計算します。<br>スマホを縦に持ち、背面のカメラを空に向けてください。</p>
+      <p class="sky-lead">現在地と時刻から、いまの空にある星座を計算します。<br>スマホを縦に持ち、背面を空に向けてください。</p>
       <button type="button" class="sky-pill" data-sky-action="locate">現在地とデバイスの傾きを使う</button>
       <p class="sky-status" data-sky-status role="status" aria-live="polite"></p>
       <button type="button" class="sky-link" data-sky-action="demo" hidden>位置情報を使わずに試す（東京の空）</button>
@@ -976,12 +974,11 @@ html.is-sky-finder, html.is-sky-finder body { overflow: hidden; }
     <p class="sky-eyebrow">TONIGHT'S SKY</p>
     <h1 class="sky-title">いまの空の星座</h1>
     <p class="sky-where" data-sky-where></p>
-    <p class="sky-lead">星座を選ぶと、カメラで夜空のその星座を探します。地平線の下の星座は、いまは選べません。</p>
+    <p class="sky-lead">星座を選んだら、スマホを夜空に向けてその星座を探します。地平線の下の星座は、いまは選べません。</p>
     <ul class="sky-grid" data-sky-items></ul>
   </div>
 
   <div class="sky-finder" data-sky-screen="finder" hidden>
-    <video class="sky-finder__video" playsinline muted autoplay></video>
     <canvas class="sky-finder__canvas" aria-label="夜空。照準を星座に合わせて、捕捉したらタッチ"></canvas>
     <div class="sky-finder__top">
       <button type="button" class="sky-finder__back" data-sky-action="back">← 星座一覧</button>
@@ -2076,13 +2073,13 @@ html.is-sky-finder, html.is-sky-finder body { overflow: hidden; }
 
     <script>
 // 天球モードの本体。現在地と時刻から星座の地平座標（高さ・方角）を計算し、
-// 端末の傾き（方位センサー）とカメラで、夜空の星座を探して捕捉する。
+// 端末の傾き（方位センサー）に合わせて描いた夜空で、星座を探して捕捉する（カメラは使わない）。
 //
 // Rails 版（controllers/sky_controller.js）と書き出し版（export.html.erb）の両方で、このファイルをそのまま使う。
 // そのため import / export は使わず、window.DescentSky に入れる。
 //
 //   const app = DescentSky.mount(root, { catalog, shapeHtml(slug), onDescend(slug), onRender() })
-//   app.destroy()   // カメラ・センサー・描画を止める
+//   app.destroy()   // センサーと描画を止める
 //
 // 座標の約束: 地平座標のベクトルは [東, 北, 上]。方位は北を 0° として東回り。
 (() => {
@@ -2093,7 +2090,7 @@ html.is-sky-finder, html.is-sky-finder body { overflow: hidden; }
   const DEMO_POS = { lat: 35.681, lon: 139.767, demo: true }   // 位置情報を使わないとき（東京駅）
   const CAPTURE_DEG = 10                // 画面の中心と星座の中心がこの角度より近づいたら捕捉
   const RELEASE_DEG = 14                // 捕捉を外す角度（ゆらぎで点滅しないよう少し広く）
-  const FOV_DEG = 62                    // 画面の長い辺に写る角度（スマホの背面カメラの目安）
+  const FOV_DEG = 62                    // 画面の長い辺に写す角度（スマホの背面カメラで見たときに近い広さ）
   const DIRS = ["北", "北東", "東", "南東", "南", "南西", "西", "北西"]
 
   // ---------------- 天文計算 ----------------
@@ -2166,16 +2163,15 @@ html.is-sky-finder, html.is-sky-finder body { overflow: hidden; }
     const demoButton = $("[data-sky-action=demo]")
     const itemsEl = $("[data-sky-items]")
     const whereEl = $("[data-sky-where]")
-    const video = $(".sky-finder__video")
     const canvas = $(".sky-finder__canvas")
     const ctx = canvas.getContext("2d")
     const finderStatus = $("[data-sky-finder-status]")
     const targetEl = $("[data-sky-target]")
 
     const bySlug = new Map(catalog.map((c) => [c.slug, c]))
-    let pos = null, listTimer = null, frame = null, stream = null, target = null
+    let pos = null, listTimer = null, frame = null, target = null
     let sensor = "none", basis = null, compassDelta = null, absoluteSeen = false, sensorTimer = null
-    let look = { alt: 30, az: 180 }, lookTween = null, captured = false, destroyed = false
+    let look = { alt: 30, az: 180 }, lookTween = null, captured = false
     const listeners = [], finderListeners = []
     const listen = (list) => (el, type, fn, opts) => { el.addEventListener(type, fn, opts); list.push(() => el.removeEventListener(type, fn, opts)) }
     const on = listen(listeners)          // 画面があるあいだずっと
@@ -2263,7 +2259,7 @@ html.is-sky-finder, html.is-sky-finder body { overflow: hidden; }
       if (slug) startFinder(bySlug.get(slug))
     })
 
-    // ---- 3. 星座を探す（傾きとカメラで捕捉） ----
+    // ---- 3. 星座を探す（端末の傾きで捕捉） ----
     const onOrientation = (e, absolute) => {
       if (e.alpha == null || e.beta == null || e.gamma == null) return
       const screenAngle = (screen.orientation && screen.orientation.angle) || window.orientation || 0
@@ -2283,30 +2279,12 @@ html.is-sky-finder, html.is-sky-finder body { overflow: hidden; }
       basis = basis
         ? (() => { const fwd = norm(mix(basis.fwd, b.fwd, 0.25)), up0 = norm(mix(basis.up, b.up, 0.25)), right = norm(cross(fwd, up0)); return { right, up: cross(right, fwd), fwd } })()
         : b
-      if (sensor !== "device") { sensor = "device"; startCamera() }
+      sensor = "device"
     }
     // Android は北を基準にした値（deviceorientationabsolute）、iOS はコンパスの値つきの deviceorientation を使う
     const onAbs = (e) => { if (e.alpha != null) absoluteSeen = true; onOrientation(e, true) }
     const onRel = (e) => { if (!absoluteSeen) onOrientation(e, false) }
 
-    async function startCamera() {
-      if (stream || !navigator.mediaDevices?.getUserMedia) return
-      try {
-        stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" } }, audio: false })
-        if (destroyed || root.dataset.skyState !== "finder") return stopCamera()
-        video.srcObject = stream
-        await video.play().catch(() => {})
-        root.classList.add("has-camera")
-      } catch {
-        root.classList.remove("has-camera")
-      }
-    }
-    function stopCamera() {
-      stream?.getTracks().forEach((t) => t.stop())
-      stream = null
-      video.srcObject = null
-      root.classList.remove("has-camera")
-    }
 
     // 指で空を動かす（傾きが使えないとき）
     let drag = null
@@ -2360,7 +2338,6 @@ html.is-sky-finder, html.is-sky-finder body { overflow: hidden; }
     function stopFinder() {
       cancelAnimationFrame(frame); frame = null
       clearTimeout(sensorTimer)
-      stopCamera()
       captured = false
       finderListeners.splice(0).forEach((off) => off())
       document.documentElement.classList.remove("is-sky-finder")
@@ -2400,13 +2377,9 @@ html.is-sky-finder, html.is-sky-finder body { overflow: hidden; }
 
       const date = new Date()
       const lst = siderealDeg(date, pos.lon)
-      const hasCamera = root.classList.contains("has-camera")
-      ctx.clearRect(0, 0, W, H)
-      if (!hasCamera) {
-        const g = ctx.createLinearGradient(0, 0, 0, H)
-        g.addColorStop(0, "#050820"); g.addColorStop(1, "#11183f")
-        ctx.fillStyle = g; ctx.fillRect(0, 0, W, H)
-      }
+      const g = ctx.createLinearGradient(0, 0, 0, H)
+      g.addColorStop(0, "#050820"); g.addColorStop(1, "#11183f")
+      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H)
 
       // 地平線と方角
       ctx.lineWidth = 1.5
@@ -2491,7 +2464,6 @@ html.is-sky-finder, html.is-sky-finder body { overflow: hidden; }
 
     return {
       destroy() {
-        destroyed = true
         stopFinder(); stopList()
         listeners.splice(0).forEach((off) => off())
       }
