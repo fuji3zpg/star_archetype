@@ -662,6 +662,112 @@ a.arc-card:hover, a.arc-card:focus-visible {
   .intro__bubble.is-popping { opacity: 1; transform: none; }
 }
 
+/* ---- 降臨させた星座の記録（progress_controller / 書き出し版） ---- */
+.done-badge { display: none; }
+.is-done > .done-badge, .is-done.done-badge {
+  display: inline-block; padding: 2px 10px; border-radius: 999px;
+  font-size: .72rem; font-weight: 700; letter-spacing: .04em;
+  color: #05071a; background: var(--arc, #f2d27a); box-shadow: 0 0 12px var(--arc, #f2d27a);
+}
+.con-card { position: relative; }
+.con-card > .done-badge { position: absolute; top: 10px; right: 10px; z-index: 1; }
+.con-card.is-done { border-color: color-mix(in srgb, var(--arc) 60%, transparent); }
+.con-card.is-done .shape { filter: drop-shadow(0 0 6px var(--arc)); }
+.stage__done { margin-top: 4px; }
+.arc-card__progress { display: none; color: #e8ebff; font-size: .72rem; }
+.arc-card.is-started .arc-card__progress { display: block; }
+.arc-card.is-done { border-color: var(--arc); box-shadow: 0 0 16px color-mix(in srgb, var(--arc) 45%, transparent); }
+.arc-card.is-done .arc-card__progress { color: var(--arc); font-weight: 700; }
+.descent-progress { display: none; margin: -6px 0 14px; color: #a5aed6; font-size: .85rem; }
+.descent-progress.is-started { display: block; }
+.descent-progress__count { color: #f2d27a; font-weight: 700; margin-left: 4px; }
+
+/* ---- モード切り替え（ヘッダー） ---- */
+.mode-switch { display: flex; gap: 4px; padding: 3px; border-radius: 999px; background: #ffffff0f; border: 1px solid #ffffff1f; }
+.mode-switch__item { padding: 4px 12px; border-radius: 999px; font-size: .8rem; color: #a5aed6; }
+.mode-switch__item:hover { color: #fff; }
+.mode-switch__item[aria-current="page"] { color: #05071a; background: #f2d27a; font-weight: 700; }
+
+/* ---- 天球モード（descent/_sky_app と descent_sky.js） ---- */
+.sky { position: relative; }   /* z-index を付けない（星座を探す画面をヘッダーより上に出すため） */
+.sky [hidden] { display: none !important; }
+.sky-eyebrow { margin: 0 0 6px; font-size: .68rem; letter-spacing: .32em; color: #e6c98a; }
+.sky-title { margin: 0 0 14px; font-family: "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", serif; font-weight: 600; font-size: clamp(1.6rem, 6vw, 2.2rem); letter-spacing: .14em; }
+.sky-lead { margin: 0 0 18px; color: #c9cfee; font-size: .9rem; line-height: 1.9; }
+.sky-pill {
+  font: inherit; font-weight: 700; font-size: .92rem; cursor: pointer;
+  padding: 12px 28px; border-radius: 999px; border: 0;
+  color: #2a1e08; background: linear-gradient(#ffe9b0, #f2cd7a); box-shadow: 0 0 24px #f2d27a55;
+}
+.sky-pill:hover { filter: brightness(1.06); }
+.sky-link { font: inherit; font-size: .82rem; cursor: pointer; color: #e6c98a; background: none; border: 0; text-decoration: underline; text-underline-offset: 3px; }
+.sky-status { min-height: 1.6em; margin: 12px 0 4px; color: #ffd9c2; font-size: .85rem; }
+.sky-status:empty { min-height: 0; margin: 6px 0 0; }
+.sky-notes { margin: 18px 0 0; padding: 0; list-style: none; color: #8f97c4; font-size: .75rem; line-height: 1.8; }
+
+.sky-start {
+  position: relative; min-height: calc(100svh - 56px); overflow: hidden;
+  display: grid; grid-template-rows: 1fr auto; text-align: center;
+  background: linear-gradient(#070b2a 0%, #141b55 45%, #3a2f6b 72%, #7a4a6e 88%, #b86a6a 100%);
+}
+.sky-start__body { align-self: center; padding: 40px 20px 0; max-width: 520px; margin: 0 auto; }
+.sky-start__ground {
+  position: relative; height: 30svh; min-height: 180px;
+  background:
+    radial-gradient(120% 70% at 50% 100%, #0b0d1f 55%, transparent 56%),
+    radial-gradient(60% 40% at 15% 100%, #12142b 60%, transparent 61%),
+    radial-gradient(60% 45% at 88% 100%, #12142b 60%, transparent 61%);
+}
+.sky-start__avatar { position: absolute; left: 50%; bottom: 14%; translate: -50% 0; }
+.sky-start__avatar .avatar { width: clamp(84px, 22vw, 120px); }
+
+.sky-list { padding-top: 12px; }
+.sky-where { margin: -6px 0 10px; color: #a5aed6; font-size: .82rem; }
+.sky-where .sky-link { margin-left: 8px; }
+.sky-grid { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
+.sky-card {
+  position: relative; display: grid; justify-items: center; gap: 2px; width: 100%; height: 100%;
+  padding: 12px 10px 14px; border-radius: 14px; font: inherit; text-align: center; cursor: pointer;
+  color: #e8ecff; background: #ffffff0d; border: 1px solid #ffffff1f;
+  transition: transform .2s, border-color .2s, background .2s;
+}
+button.sky-card:hover, button.sky-card:focus-visible { transform: translateY(-3px); border-color: var(--arc); background: #ffffff16; outline: none; }
+.sky-card.is-disabled { cursor: default; opacity: .38; filter: grayscale(.6); }
+.sky-card > .done-badge { position: absolute; top: 8px; right: 8px; z-index: 1; }
+.sky-card__shape { width: 100%; height: 96px; }
+.sky-card__name { font-weight: 700; }
+.sky-card__arc { display: inline-flex; align-items: center; gap: 6px; color: var(--arc); font-size: .8rem; }
+.sky-card__glyph {
+  display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%;
+  font-size: .7rem; font-weight: 700; color: #05071a; background: var(--arc);
+}
+.sky-card__where { color: #a5aed6; font-size: .76rem; }
+.sky-card.is-disabled .sky-card__where { color: #ffb3a8; }
+
+html.is-sky-finder, html.is-sky-finder body { overflow: hidden; }
+.sky-finder { position: fixed; inset: 0; z-index: 60; background: #050820; touch-action: none; }
+.sky-finder__video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; }
+.sky.has-camera .sky-finder__video { opacity: 1; }
+.sky-finder__canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; }
+.sky.is-captured .sky-finder__canvas { cursor: pointer; }
+.sky-finder__top {
+  position: absolute; top: 0; left: 0; right: 0; z-index: 1;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: max(12px, env(safe-area-inset-top)) 16px 12px;
+  background: linear-gradient(#050820cc, transparent);
+}
+.sky-finder__back { font: inherit; font-size: .85rem; cursor: pointer; padding: 6px 14px; border-radius: 999px; color: #e8ecff; background: #05082099; border: 1px solid #ffffff33; }
+.sky-finder__name { margin: 0; display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 1.05rem; text-shadow: 0 1px 6px #000; }
+.sky-finder__name small { color: var(--arc); font-size: .8rem; font-weight: 600; }
+.sky-finder__status {
+  position: absolute; left: 50%; bottom: max(28px, env(safe-area-inset-bottom)); translate: -50% 0; z-index: 1;
+  margin: 0; padding: 10px 18px; border-radius: 999px; white-space: nowrap; max-width: calc(100% - 32px); overflow: hidden; text-overflow: ellipsis;
+  font-size: .85rem; color: #fff; background: #05082bcc; border: 1px solid #ffffff2a; pointer-events: none;
+}
+.sky.is-captured .sky-finder__status { color: #05071a; background: var(--arc); font-weight: 700; box-shadow: 0 0 24px var(--arc); animation: sky-captured 1.2s ease-in-out infinite; }
+@keyframes sky-captured { 50% { box-shadow: 0 0 6px var(--arc); } }
+@media (prefers-reduced-motion: reduce) { .sky.is-captured .sky-finder__status { animation: none; } }
+
     </style>
   </head>
 
@@ -802,6 +908,10 @@ a.arc-card:hover, a.arc-card:focus-visible {
     <div class="descent-sky" aria-hidden="true"></div>
     <header class="descent-bar">
       <a href="#/" class="descent-bar__title">星座アーキタイプ降臨</a>
+      <nav class="mode-switch" aria-label="モード">
+        <a class="mode-switch__item" href="#/" data-mode="archetype">元型モード</a>
+        <a class="mode-switch__item" href="#/sky" data-mode="sky">天球モード</a>
+      </nav>
     </header>
     <div id="app"></div>
 
@@ -824,6 +934,63 @@ a.arc-card:hover, a.arc-card:focus-visible {
   </svg>
 </div>
 <!-- END app/views/descent/_avatar.html.erb --></template>
+    <template id="sky"><!-- BEGIN app/views/descent/_sky_app.html.erb
+--><section class="sky" data-sky-root>
+  <div class="sky-start" data-sky-screen="start">
+    <div class="sky-start__body">
+      <p class="sky-eyebrow">FIND A CONSTELLATION</p>
+      <h1 class="sky-title">夜空で星座を探す</h1>
+      <p class="sky-lead">現在地と時刻から、いまの空にある星座を計算します。<br>スマホを縦に持ち、背面のカメラを空に向けてください。</p>
+      <button type="button" class="sky-pill" data-sky-action="locate">現在地とデバイスの傾きを使う</button>
+      <p class="sky-status" data-sky-status role="status" aria-live="polite"></p>
+      <button type="button" class="sky-link" data-sky-action="demo" hidden>位置情報を使わずに試す（東京の空）</button>
+      <ul class="sky-notes">
+        <li>位置は端末の中で星の計算にだけ使い、どこにも送りません。</li>
+        <li>方角は目安です。昼間や曇りの日でも、星座のある場所を示します。</li>
+      </ul>
+    </div>
+    <div class="sky-start__ground" aria-hidden="true">
+      <div class="sky-start__avatar"><!-- BEGIN app/views/descent/_avatar.html.erb
+--><div class="avatar">
+  <div class="avatar__aura" aria-hidden="true"></div>
+  <svg class="avatar__figure" viewBox="0 0 120 170" role="img" aria-label="あなたのアバター">
+    <ellipse class="avatar__shadow" cx="60" cy="162" rx="34" ry="6"/>
+    <path class="avatar__robe" d="M60 70 C40 70 30 82 26 100 L16 158 Q60 166 104 158 L94 100 C90 82 80 70 60 70 Z"/>
+    <path class="avatar__sash" d="M38 96 Q60 108 82 96 L84 104 Q60 116 36 104 Z"/>
+    <path class="avatar__arm" d="M30 92 Q18 112 24 130"/>
+    <path class="avatar__arm" d="M90 92 Q102 112 96 130"/>
+    <circle class="avatar__head" cx="60" cy="44" r="24"/>
+    <path class="avatar__hair" d="M36 44 C34 22 50 14 62 16 C78 17 88 28 84 46 C80 34 70 28 60 30 C50 30 40 36 36 44 Z"/>
+    <ellipse class="avatar__eye" cx="51" cy="44" rx="2.6" ry="3.4"/>
+    <ellipse class="avatar__eye" cx="69" cy="44" rx="2.6" ry="3.4"/>
+    <path class="avatar__mouth" d="M55 56 Q60 59 65 56"/>
+    <circle class="avatar__cheek" cx="45" cy="53" r="3.5"/>
+    <circle class="avatar__cheek" cx="75" cy="53" r="3.5"/>
+  </svg>
+</div>
+<!-- END app/views/descent/_avatar.html.erb --></div>
+    </div>
+  </div>
+
+  <div class="sky-list descent-page" data-sky-screen="list" hidden>
+    <p class="sky-eyebrow">TONIGHT'S SKY</p>
+    <h1 class="sky-title">いまの空の星座</h1>
+    <p class="sky-where" data-sky-where></p>
+    <p class="sky-lead">星座を選ぶと、カメラで夜空のその星座を探します。地平線の下の星座は、いまは選べません。</p>
+    <ul class="sky-grid" data-sky-items></ul>
+  </div>
+
+  <div class="sky-finder" data-sky-screen="finder" hidden>
+    <video class="sky-finder__video" playsinline muted autoplay></video>
+    <canvas class="sky-finder__canvas" aria-label="夜空。照準を星座に合わせて、捕捉したらタッチ"></canvas>
+    <div class="sky-finder__top">
+      <button type="button" class="sky-finder__back" data-sky-action="back">← 星座一覧</button>
+      <p class="sky-finder__name" data-sky-target></p>
+    </div>
+    <p class="sky-finder__status" data-sky-finder-status role="status" aria-live="polite"></p>
+  </div>
+</section>
+<!-- END app/views/descent/_sky_app.html.erb --></template>
     <template id="about"><!-- BEGIN app/views/descent/_about.html.erb
 --><section class="about-arc" data-controller="dialog" data-action="turbo:before-cache@document->dialog#close">
   <h2 class="about-arc__title">元型（アーキタイプ）とは</h2>
@@ -1905,8 +2072,436 @@ a.arc-card:hover, a.arc-card:focus-visible {
   </g>
 </svg>
 <!-- END app/views/descent/_shape.html.erb --></template>
-    <script type="application/json" id="descent-data">{"timing":{"fall_at":7000,"fall":380,"impact":1050,"modal_delay":5000},"archetypes":[{"slug":"innocent","name":"幼子","name_en":"Innocent","description":"幼子は、世界は基本的に安全で、人は信じるに値するという素朴な信頼から出発する元型。英雄の旅の始まりにあたり、守られた楽園のような安心感のなかで、周りの人や権威を疑わずに受け入れる。困難に出会うと、問題そのものを見ないようにしたり、誰かが救ってくれるのを待ったりしがちで、何より見捨てられることを恐れる。影の面では、都合の悪い現実を否認して目をそらし、自分も周りも危険にさらしてしまう。けれども裏切りや幻滅を経てもなお信頼を手放さないとき、幼子は成熟していく。傷つくことを知ったうえで世界と人を信じる「素朴でない信頼」に至れば、その楽観と誠実さは、周りの人の心をも支える力になる。信頼に値するものを見分け、誠実であり続けることが、この元型の課題である。","gift":"信頼、楽観","goal":"安全な場所にとどまる","color":"#ffe9a8","glyph":"幼","constellations":["ursa-minor","virgo","piscis-austrinus"]},{"slug":"orphan","name":"孤児","name_en":"Orphan","description":"孤児は、楽園を失ったところから旅を始める元型。見捨てられる、裏切られる、信じていたものに幻滅するといった経験によって目覚め、世界は思っていたほど安全ではないと知る。はじめは無力感に沈み、自分を問題の犠牲者として感じやすく、誰かに利用され搾取されることを恐れる。影の面では、被害者意識によって周りを操ったり、何も信じない皮肉屋になったりする。しかし孤児の課題は、痛みから逃げずに十分に感じきることにある。そうして自分の傷を認めたとき、助けを受け入れ、同じように傷ついた人と手を取り合うことを学ぶ。孤児がもたらすのは、甘い幻想に頼らない現実主義と、互いに助け合う力である。成熟した孤児は、依存から相互扶助へと歩みを進め、他者の苦しみにも手を差し伸べられるようになる。","gift":"現実主義、助け合う力","goal":"失った安全を取り戻す","color":"#9fb4d8","glyph":"孤","constellations":["ursa-major","andromeda","canis-minor"]},{"slug":"warrior","name":"戦士","name_en":"Warrior","description":"戦士は、目標を定め、困難や脅威に正面から立ち向かう元型。挑戦や脅威を前にして目覚め、勝つことを目指し、自分の弱さをさらすことを恐れる。問題に対しては、倒すべき相手として戦いを挑む。その贈り物は勇気と規律であり、境界線を引いて自分や大切な人を守る力でもある。はじめは自分のために戦い、勝つことそのものに夢中になるが、成長するにつれて主義や他者のために戦うようになる。影の面では、勝つためには手段を選ばない冷酷さや、異なる者を敵とみなす頑なさとして現れる。成熟した戦士は、本当に大切なもののためだけに戦うことを知り、暴力に頼らずとも自分の考えをはっきりと主張できるようになる。戦うべきときと引くべきときを見極めることが、この元型の課題である。","gift":"勇気、規律","goal":"勝つこと","color":"#ff6b5b","glyph":"戦","constellations":["hercules","perseus","canis-major","orion"]},{"slug":"caregiver","name":"援助者","name_en":"Caregiver","description":"援助者は、他者を守り、育て、世話をすることに喜びを見いだす元型。誰かの必要や自分が担う責任に気づいたときに目覚め、人を助けることを目指す。問題に出会うと、問題そのものや、それに傷ついた人の世話をしようとし、自分が利己的になることを恐れる。贈り物は思いやりと寛大さである。はじめは自分を犠牲にしてまで尽くしがちだが、やがて自分の世話と他者の世話の釣り合いをとることを学ぶ。影の面では、自己犠牲を誇る殉教者になったり、過干渉で相手の成長を妨げたり、罪悪感で人を縛ったりする。成熟した援助者は、自分を失うことなく惜しみなく与え、相手が自分の足で立てるよう支えることができる。自分も他人も損なわずに与えることが、この元型の課題である。","gift":"思いやり、寛大さ","goal":"人を助けること","color":"#7fe0b0","glyph":"援","constellations":["cancer","delphinus","aquarius","gemini"]},{"slug":"seeker","name":"探求者","name_en":"Seeker","description":"探求者は、今いる場所に満たされず、よりよい生き方を求めて旅に出る元型。疎外感や空虚さ、何かが足りないという感覚によって目覚め、周りに合わせるうちに自分を見失うことを恐れる。問題に対しては、そこから離れ、新しい場所へ向かうことで応える。贈り物は自立と志であり、まだ見ぬものへ向かって踏み出す勇気である。はじめはあちこちを探し回ってさまようが、やがて自分の道や天職を見つけ、さらに自分を超えるものを求める精神的な探求へと深まっていく。影の面では、完璧を求めるあまり何にも身を落ち着けられず、どこにいても満足できない姿として現れる。一つの答えにとどまらず問い続ける姿勢は、周りにも新しい地平を示す。深いところにある本当の自分に忠実であることが、この元型の課題である。","gift":"自立、志","goal":"よりよい生き方を探す","color":"#5fd0ff","glyph":"探","constellations":["bootes","cygnus","sagittarius"]},{"slug":"destroyer","name":"破壊者","name_en":"Destroyer","description":"破壊者は、喪失や苦しみ、終わりを通して人を変容させる元型。痛みや悲劇によって目覚め、停滞したまま、あるいは何も生まないまま消えてしまうことを恐れる。問題に対しては、それに自分を壊させ、古い自分が崩れることを受け入れる。はじめは喪失に混乱し、嘆くばかりだが、やがて死や別れを人生の一部として受け入れるようになる。その贈り物は、自分の限界を知る謙虚さと、起きたことをそのまま受け止める受容である。影の面では、自己破壊や依存症、あるいは他者を傷つけ壊すことへと向かう。成熟した破壊者は、役目を終えたものを自ら手放し、そこに新しい生命や道を開く。手放すことを学ぶことが、この元型の課題であり、変容と成長はその先にある。","gift":"謙虚さ、受容","goal":"変容し、成長すること","color":"#c06bff","glyph":"破","constellations":["leo","lupus","scorpius","cetus"]},{"slug":"lover","name":"求愛者","name_en":"Lover","description":"求愛者は、人や物事、場所、仕事などへの愛と情熱によって生きる元型。ときめきや強く惹かれる心によって目覚め、愛するものと一体になる至福を求め、愛を失いつながりが切れることを恐れる。問題に対してさえ愛をもって向き合い、関わり続けようとする。贈り物は情熱と、何かに深くコミットし続ける力である。はじめは自分の好きなものに素直に従い、やがて特定の相手と深く結びつく関係を築く。影の面では、誘惑や執着、嫉妬、恋愛への依存として現れ、相手や自分を縛ってしまう。成熟した求愛者は、分け隔てのない愛を知り、自分自身をも愛せるようになる。求愛者の愛は、人と人、人と世界とをつなぎ、共同体に温かさをもたらす。自分が本当に愛するものに従うことが、この元型の課題である。","gift":"情熱、関わり続ける力（コミットメント）","goal":"至福、一体になること","color":"#ff8fc0","glyph":"求","constellations":["lyra","pisces","taurus"]},{"slug":"creator","name":"創造者","name_en":"Creator","description":"創造者は、自分の内にあるものを形にし、自分らしい作品や人生を生み出す元型。空想やひらめき、想像のきざしによって目覚め、本物でないもの、借り物の生き方をすることを恐れる。問題に対しては、それを自分の一部として引き受け、創造の素材に変えていく。贈り物は個性と天職である。はじめはひらめきに心を開くところから始まり、やがて自分が本当に望むものを知り、ついには望む人生を大きな流れとともに創り出すようになる。影の面では、作り続けずにはいられない強迫や、仕事中毒として現れ、作ることが自分を追い詰めてしまう。創造者にとって、人生そのものが一つの作品であり、日々の選択がそれを形づくっていく。自分自身を創り、同時にありのままの自分を受け入れることが、この元型の課題である。","gift":"個性、天職","goal":"自分らしいものを生み出す","color":"#ffb35c","glyph":"創","constellations":["pegasus","auriga"]},{"slug":"ruler","name":"統治者","name_en":"Ruler","description":"統治者は、混乱の中に秩序をもたらし、自分の領域に責任を持つ元型。資源や調和、秩序が足りない状況によって目覚め、混沌を何より恐れる。問題に対しては、それを建設的に活かす道を探し、仕組みを整えて解決しようとする。贈り物は責任感と統率力である。はじめは自分の人生の状態に責任を持つことから始まり、やがて力をつけて周りの仕組みを整え、ついには持てるものを共同体のために活かす賢明な統治へと至る。影の面では、思い通りにならないものを抑えつける暴君や、支配そのものを求める欲として現れる。優れた統治者は、すべてを自分で抱え込まず、人それぞれの力が活きる場を整える。自分の人生に全責任を持ち、その力を周りの繁栄のために使うことが、この元型の課題である。","gift":"責任感、統率力","goal":"秩序","color":"#f2d27a","glyph":"統","constellations":["aquila","cassiopeia","cepheus"]},{"slug":"magician","name":"魔術師","name_en":"Magician","description":"魔術師は、意識や見方を変えることで現実そのものを変容させる元型。偶然の一致や不思議な体験によって目覚め、変容を目指す。問題に出会うと、それを打ち負かすのではなく、問題そのものを別のものへと変えてしまう。贈り物は、自分が変化を起こせると知る個人の力である。はじめは癒やしや魔法のような瞬間を経験し、やがて自分にも変化を起こす力があると気づき、ついにはすべてのつながりを理解して現実を変えるに至る。一方で、その力を悪用することを恐れ、影の面では人を操る悪い魔法使いとして現れる。魔術師にとって、内面の変化と外の世界の変化は切り離せないものである。自分を宇宙の大きな流れと調和させ、その力を癒やしと変容のために使うことが、この元型の課題である。","gift":"個人の力","goal":"変容","color":"#9d8bff","glyph":"魔","constellations":["aries","monoceros"]},{"slug":"sage","name":"賢者","name_en":"Sage","description":"賢者は、真実を求め、物事を深く理解しようとする元型。混乱や疑い、真実を知りたいという願いによって目覚め、欺かれることや幻想にとらわれることを恐れる。問題に対しては、距離をとって全体を見渡し、それを超えた視点に立とうとする。贈り物は知恵と、何ものにも執着しない自由である。はじめは唯一の正しい答えを求めるが、やがて物事の複雑さを知って相対的に見られるようになり、ついには矛盾をそのまま受け入れる知恵へと至る。影の面では、高みから人を冷たく裁く批評家や、現実から離れた象牙の塔にこもる姿として現れる。成熟した賢者の知恵は、答えを押しつけるのではなく、人が自ら気づくのを助ける。悟りに近づき、物事を深く理解することが、この元型の課題である。","gift":"知恵、執着しないこと","goal":"真実","color":"#c9e6ff","glyph":"賢","constellations":["libra","centaurus"]},{"slug":"fool","name":"道化師","name_en":"Fool","description":"道化師は、遊び心と笑いによって人生を楽しむ元型。退屈や生きている実感のなさによって目覚め、喜びと楽しさを求め、生き生きしていない状態を何より恐れる。問題に対しては、いたずらを仕掛けたり笑い飛ばしたりして、深刻さそのものを崩してしまう。贈り物は喜びと自由である。はじめは人生を遊びとして楽しみ、やがて機知でルールを破り周りを出し抜くようになり、ついにはその瞬間をまるごと生きる「賢い道化」に至る。影の面では、怠惰や享楽、責任から逃げる無責任さとして現れる。王の前でも真実を口にできる道化師は、硬くなった秩序に風穴を開ける。道化師の笑いは、重苦しい場に軽やかさを取り戻させる。流れを信頼して今を生きることが、この元型の課題である。","gift":"喜び、自由","goal":"楽しむこと、喜び","color":"#b6f06a","glyph":"道","constellations":["corvus","capricornus"]}],"constellations":[{"slug":"ursa-major","name":"おおぐま座","name_en":"Ursa Major","archetype_note":"姿を変えられ、居場所を追われる","visibility":"春。4〜5月ごろの夜8〜9時ごろ、北の空高くに見えます。北の空低くなる秋の宵以外は、一年を通して見つけやすい星座です。","myth":"ギリシャ神話の一説では、おおぐま座は月の女神アルテミスに仕えたニンフのカリスト。ゼウスに愛されて息子アルカスを産みましたが、ゼウスの妻ヘラの怒りで熊に変えられ、森をさまよいました。成長したアルカスが、母と知らずに熊を射ようとしたとき、ゼウスが2人を天に上げたといいます。","season_name":"春","archetype":"orphan"},{"slug":"ursa-minor","name":"こぐま座","name_en":"Ursa Minor","archetype_note":"母を知らずに育った子の、まっすぐさ","visibility":"一年中、北の空に見えます。春から夏の宵には、北極星の上に高く昇ります。","myth":"ギリシャ神話の一説では、こぐま座はカリストの息子アルカス。熊になった母と知らずに弓を向けたところを、ゼウスに止められ、母とともに天に上げられました。","season_name":"春","archetype":"innocent"},{"slug":"leo","name":"しし座","name_en":"Leo","archetype_note":"誰にも止められない、圧倒的な暴威","visibility":"春。4月ごろの夜8時ごろ、南の空高くに見えます。","myth":"ギリシャ神話の一説では、ネメアの谷に住み、人々を襲った獅子。その皮は刃物も矢も通しませんでした。英雄ヘラクレスは、十二の功業の最初の試練として、素手で獅子を絞め倒し、その皮を鎧として身にまといました。","season_name":"春","archetype":"destroyer"},{"slug":"virgo","name":"おとめ座","name_en":"Virgo","archetype_note":"人の善意と正義を、最後まで信じ続ける","visibility":"春。5月ごろの夜8〜9時ごろ、南の空に見えます。","myth":"ギリシャ神話の一説では、正義の女神アストライア。人間の心が時代とともに荒れていき、神々が次々と天へ去っても、最後まで地上に残って正義を説き続けました。農業の女神デメテルの娘ペルセポネとする説もあります。","season_name":"春","archetype":"innocent"},{"slug":"libra","name":"てんびん座","name_en":"Libra","archetype_note":"感情に流されず、公正に見極める","visibility":"春の終わりから夏のはじめ。6月ごろの夜8時ごろ、南の空の低めに見えます。","myth":"ギリシャ神話の一説では、正義の女神アストライアが、人々の善悪を量るのに使った天秤。アストライアが天に去ったあと、天秤もそのそばに置かれました。","season_name":"春","archetype":"sage"},{"slug":"corvus","name":"からす座","name_en":"Corvus","archetype_note":"その場しのぎで取り繕う、憎めないずる賢さ","visibility":"春。5月ごろの夜8時ごろ、南の空の低めに見えます。","myth":"ギリシャ神話の一説では、太陽神アポロンの使いの白いカラス。コップを持って泉へ水をくみに行かされましたが、道草をして遅れ、水蛇に邪魔されたと嘘の言い訳をしました。嘘を見抜いたアポロンは、カラスを黒くし、コップ、水蛇とともに天に上げたといいます。","season_name":"春","archetype":"fool"},{"slug":"bootes","name":"うしかい座","name_en":"Boötes","archetype_note":"目指すものを、どこまでも追い続ける","visibility":"春。5〜6月ごろの夜8時ごろ、頭の上近くに見えます。","myth":"アークトゥルスは「熊の番人」という意味。おおぐま座を追いかけるように、北の空を巡る牛飼いの姿とされます。カリストの息子アルカスとする説や、鋤を発明した農夫とする説もあります。","season_name":"春","archetype":"seeker"},{"slug":"cancer","name":"かに座","name_en":"Cancer","archetype_note":"かなわない相手でも、主のために飛び込む","visibility":"春。3月ごろの夜8時ごろ、南の空高くに見えます。","myth":"ギリシャ神話の一説では、英雄ヘラクレスが怪物ヒュドラと戦っていたとき、女神ヘラが加勢に送ったカニ。ヘラクレスの足を挟もうとしましたが、あっけなく踏みつぶされました。ヘラはその働きをたたえ、カニを星座にしたといいます。","season_name":"春","archetype":"caregiver"},{"slug":"centaurus","name":"ケンタウルス座","name_en":"Centaurus","archetype_note":"知恵と技を、次の世代の英雄たちに伝える","visibility":"春。5月ごろの夜9時ごろ、南の地平線近くに、上半身だけが見えます。","myth":"ギリシャ神話の一説では、半人半馬のケンタウロス族でただひとり賢く穏やかだったケイロン。医術や音楽、狩りに通じ、イアソンなど多くの英雄を育てました。ヘラクレスの毒矢を誤って受け、不死の身のため死ねずに苦しみ続けた末、不死を手放して天に上げられたといいます。","season_name":"春","archetype":"sage"},{"slug":"lupus","name":"おおかみ座","name_en":"Lupus","archetype_note":"人の道を外れ、獣になる","visibility":"春の終わりから夏のはじめ。6月ごろの夜8〜9時ごろ、南の地平線近くに見えます。","myth":"古代ギリシャでは名前のない獣とされ、ケンタウルスが槍で突いて祭壇へ捧げようとする姿で描かれました。一説では、アルカディアの王リュカオン。旅人に化けて訪れたゼウスが本当に神なのかを試そうと、人の肉を料理に出したため、怒ったゼウスに狼に変えられたといいます。リュカオンを、おおぐま座のカリストの父とする説もあります。","season_name":"春","archetype":"destroyer"},{"slug":"cygnus","name":"はくちょう座","name_en":"Cygnus","archetype_note":"失ったものを、あきらめずに探し続ける","visibility":"夏から秋のはじめ。8月下旬〜9月ごろの夜8〜9時ごろ、頭の真上近くに見えます。","myth":"ギリシャ神話の一説では、ゼウスがスパルタの王妃レダに近づくために化けた白鳥。別の説では、太陽の馬車を暴走させて川に落ちた親友パエトンの亡骸を探し、何度も川に潜り続けたキュクノス。その姿を哀れんだ神によって白鳥に変えられたといいます。","season_name":"夏","archetype":"seeker"},{"slug":"aquila","name":"わし座","name_en":"Aquila","archetype_note":"神々の王の権威を、空から体現する","visibility":"夏。8〜9月ごろの夜8時ごろ、南の空高くに見えます。","myth":"ギリシャ神話の一説では、神々の王ゼウスの雷を運ぶ鷲。ゼウス自身が鷲に姿を変え、トロイアの美少年ガニュメデスをさらって、オリュンポスへ連れて行ったともいいます。","season_name":"夏","archetype":"ruler"},{"slug":"lyra","name":"こと座","name_en":"Lyra","archetype_note":"愛する人のためなら、死の国へも下りていく","visibility":"夏。8月ごろの夜8〜9時ごろ、頭の真上近くに見えます。","myth":"ギリシャ神話の一説では、竪琴の名手オルフェウスが、太陽神アポロンから贈られた竪琴。毒蛇にかまれて死んだ妻エウリュディケを取り戻すため、オルフェウスは冥界へ下りました。その音色に心を動かされた冥界の王ハデスと妃ペルセポネは、「地上に出るまで振り返らない」という約束で妻を返します。けれどオルフェウスは、出口を目前にして振り返ってしまいました。","season_name":"夏","archetype":"lover"},{"slug":"delphinus","name":"いるか座","name_en":"Delphinus","archetype_note":"誰かと誰かを結び、困った人を背に乗せる","visibility":"夏の終わり。9月ごろの夜8時ごろ、南の空高くに見えます。","myth":"ギリシャ神話の一説では、海神ポセイドンの使いのイルカ。ポセイドンの求婚から逃げて隠れていた海の女神アンフィトリテを見つけ出し、説得して連れ帰りました。別の説では、船乗りに海へ投げ込まれた詩人アリオンを、その歌声に引き寄せられて背に乗せ、救ったイルカです。","season_name":"夏","archetype":"caregiver"},{"slug":"scorpius","name":"さそり座","name_en":"Scorpius","archetype_note":"驕る者を罰する、小さくも致命的な一撃","visibility":"夏。7月ごろの夜8〜9時ごろ、南の空の低めに見えます。","myth":"ギリシャ神話の一説では、オリオンが「地上の獣をすべて狩り尽くす」と豪語したことに怒った大地の女神ガイアが送ったサソリ。その毒針で、巨人の猟師オリオンを倒しました。","season_name":"夏","archetype":"destroyer"},{"slug":"sagittarius","name":"いて座","name_en":"Sagittarius","archetype_note":"遠くの的を見定め、矢を放つ","visibility":"夏。8月ごろの夜8時ごろ、南の空の低いところに見えます。","myth":"上半身が人、下半身が馬のケンタウロスが弓を引く姿で、矢の先は、さそり座の心臓アンタレスに向けられています。賢いケンタウロスのケイロンとする説や、牧神パーンの息子で弓矢を発明したクロトスとする説があります。","season_name":"夏","archetype":"seeker"},{"slug":"hercules","name":"ヘルクレス座","name_en":"Hercules","archetype_note":"罪をつぐなうために、試練に立ち向かい続ける力","visibility":"夏。7月ごろの夜8〜9時ごろ、頭の真上近くに見えます。","myth":"ギリシャ神話の一説では、ヘラクレスはゼウスの子。ゼウスの妻ヘラに憎まれ、狂気を吹き込まれて自分の家族を手にかけてしまいます。その罪をつぐなうため、ネメアの獅子退治や怪物ヒュドラ退治など、十二の功業を成し遂げました。","season_name":"夏","archetype":"warrior"},{"slug":"cassiopeia","name":"カシオペヤ座","name_en":"Cassiopeia","archetype_note":"威厳、誇り、国を預かる責任。","visibility":"秋。11月ごろの夜8〜9時ごろ、北の空高くに見えます。北極星に近いので、本州以北では、一年中、地平線に沈みません。","myth":"ギリシャ神話の一説では、カシオペヤはエチオピアの王妃で、アンドロメダの母。「娘は海のニンフたちより美しい」と自慢したことで海神ポセイドンの怒りを買い、国には怪物が送られ、娘は生贄にされかけました（英雄ペルセウスが救います）。\n王妃は罰として天で椅子に座らされ、北極星のまわりを回りながら、ときに逆さまの姿になるといいます。","season_name":"秋","archetype":"ruler"},{"slug":"cepheus","name":"ケフェウス座","name_en":"Cepheus","archetype_note":"国を預かる責任、王としての決断","visibility":"秋。10月ごろの夜8〜9時ごろ、北の空高くに見えます。北極星に近いので、本州以北では、ほぼ一年中、地平線に沈みません。","myth":"ギリシャ神話の一説では、ケフェウスはエチオピアの王で、カシオペヤの夫、アンドロメダの父。王妃の自慢が海神ポセイドンの怒りを買い、国が怪物に襲われると、神託に従って娘を生贄に差し出すことを受け入れました。","season_name":"秋","archetype":"ruler"},{"slug":"andromeda","name":"アンドロメダ座","name_en":"Andromeda","archetype_note":"親の過ちの代償を負わされる、無力さ","visibility":"秋。11月ごろの夜8〜9時ごろ、頭の真上近くに見えます。","myth":"ギリシャ神話の一説では、アンドロメダはエチオピアの王女。母カシオペヤの自慢が海神ポセイドンの怒りを買い、海の怪物への生贄として、海岸の岩に鎖でつながれました。通りかかった英雄ペルセウスが怪物を倒して救い、のちに彼の妻となります。","season_name":"秋","archetype":"orphan"},{"slug":"pegasus","name":"ペガスス座","name_en":"Pegasus","archetype_note":"蹄のひと蹴りで霊感の泉を湧かせる、自由な翼","visibility":"秋。10月ごろの夜8〜9時ごろ、南の空高く、頭の真上近くに見えます。","myth":"ギリシャ神話の一説では、英雄ペルセウスが怪物メドゥーサの首を切り落としたとき、その血から生まれた翼のある天馬。のちに英雄ベレロフォンが、女神アテナから授かった黄金の手綱でペガススを乗りこなし、怪物退治で活躍します。けれどベレロフォンが思い上がり、神々の住むオリュンポスへ飛ぼうとすると、ゼウスが放ったアブに刺されたペガススは彼を振り落とし、ひとり天へ昇っていきました。","season_name":"秋","archetype":"creator"},{"slug":"perseus","name":"ペルセウス座","name_en":"Perseus","archetype_note":"勇気、試練を越える力、救う意志","visibility":"秋の終わりから冬。12月の夜8時ごろ、北東の空高くに見えます。","myth":"ギリシャ神話の一説では、ペルセウスはゼウスの子。神々から翼のあるサンダル、姿を消す兜、磨かれた盾を借りて、見た者を石に変える怪物メドゥーサを退治しました。その帰り道、岩に鎖でつながれたアンドロメダを見つけ、海の怪物を倒して救い出します。","season_name":"秋","archetype":"warrior"},{"slug":"cetus","name":"くじら座","name_en":"Cetus","archetype_note":"神の怒りを代わりに振るう、圧倒的な力","visibility":"秋。11〜12月の夜、南の空に大きく横たわります。","myth":"ギリシャ神話の一説では、海神ポセイドンが、王妃カシオペヤの自慢への罰としてエチオピアに送った怪物ケートス。生贄のアンドロメダを襲おうとしたところを、英雄ペルセウスにメドゥーサの首を見せられ、石になりました。","season_name":"秋","archetype":"destroyer"},{"slug":"capricornus","name":"やぎ座","name_en":"Capricornus","archetype_note":"慌てぶりで笑いを誘い、それでも生き延びる","visibility":"秋のはじめ。9月ごろの夜8時ごろ、南の空の低いところに見えます。","myth":"ギリシャ神話の一説では、やぎ座は牧神パーンの姿。神々の宴を怪物テュポンが襲ったとき、パーンは慌てて魚に化けて川へ逃げようとしましたが、うまくいかず、上半身はヤギ、下半身は魚という姿になってしまいました。","season_name":"秋","archetype":"fool"},{"slug":"aquarius","name":"みずがめ座","name_en":"Aquarius","archetype_note":"神々に仕え、注ぎ続ける","visibility":"秋。10月ごろの夜8時ごろ、南の空に見えます。","myth":"ギリシャ神話の一説では、みずがめ座はトロイアの美少年ガニュメデス。ゼウスが鷲に姿を変えてさらい、オリュンポスで神々に酒を注ぐ役目を与えました。","season_name":"秋","archetype":"caregiver"},{"slug":"piscis-austrinus","name":"みなみのうお座","name_en":"Piscis Austrinus","archetype_note":"与えられるものを、素直に受け取る","visibility":"秋。10〜11月の夜、南の空の低いところに見えます。本州では、高さは地平線から25度ほどです。","myth":"みずがめ座からこぼれる水を、口を開けて飲む大きな魚とされています。女神を水から救った魚で、うお座の2匹の魚の親だとする説もあります。","season_name":"秋","archetype":"innocent"},{"slug":"pisces","name":"うお座","name_en":"Pisces","archetype_note":"離れないように結び合う、愛と絆","visibility":"秋。11月ごろの夜、ペガスス座の四辺形の南から東にかけて見えます。","myth":"ギリシャ神話の一説では、美の女神アフロディテと息子エロスが、怪物テュポンから逃れるために魚に姿を変えた姿。川に飛び込むとき、はぐれないように互いの体をリボンで結び合いました。","season_name":"秋","archetype":"lover"},{"slug":"aries","name":"おひつじ座","name_en":"Aries","archetype_note":"決まっていた運命を、不思議な力で変える","visibility":"秋の終わりから冬のはじめ。12月ごろの夜8時ごろ、南の空高くに見えます。","myth":"ギリシャ神話の一説では、継母の策略で生贄にされかけた兄妹プリクソスとヘレを背に乗せ、空を飛んで救い出した金毛の羊。妹のヘレは途中で海に落ちてしまい、兄だけが遠いコルキスの地にたどり着きました。羊の金の毛皮は、のちに英雄イアソンたちのアルゴ船の冒険の目的になります。","season_name":"秋","archetype":"magician"},{"slug":"canis-major","name":"おおいぬ座","name_en":"Canis Major","archetype_note":"決して獲物を逃さない、狙ったものを追い続ける力","visibility":"冬。2月ごろの夜8時ごろ、南の空に見えます。1月なら夜9〜10時ごろ、南東から南の空に。","myth":"ギリシャ神話の一説では、オリオンが連れていた猟犬。別の説では、ゼウスがエウロペに贈った、どんな獲物も逃さない猟犬ライラプス。決して捕まらない狐を追い続けたため、終わらない追いかけっこを見かねたゼウスが両者を石に変え、犬だけを天に上げたといいます。","season_name":"冬","archetype":"warrior"},{"slug":"canis-minor","name":"こいぬ座","name_en":"Canis Minor","archetype_note":"主を失い、居場所をなくす","visibility":"冬。2月ごろの夜8時ごろ、南の空の高めに見えます。","myth":"ギリシャ神話の一説では、オリオンのもう一匹の猟犬。別の説では、狩人アクタイオンの猟犬。アクタイオンは女神アルテミスの水浴びを見てしまい、鹿に変えられ、自分の猟犬たちに襲われました。主人を失った犬は、いつまでも主人の帰りを待っていたといいます。","season_name":"冬","archetype":"orphan"},{"slug":"orion","name":"オリオン座","name_en":"Orion","archetype_note":"強さ、狩る力、誇り","visibility":"冬。12月上旬の夜は東の空に。冬が深まると、同じ時刻でも南寄りに見えます。","myth":"ギリシャ神話の一説では、オリオンは海神ポセイドンの子とされる巨人の猟師。オリオンが「地上の獣をすべて狩り尽くす」と豪語したところ、大地の女神ガイアの怒りを買い、ガイアが送った一匹のサソリに刺されて倒されました。","season_name":"冬","archetype":"warrior"},{"slug":"taurus","name":"おうし座","name_en":"Taurus","archetype_note":"恋のためなら、姿を変えることもいとわない情熱","visibility":"冬のはじめ。1月ごろの夜8時ごろ、南の空高くに見えます。12月なら、夜8時ごろ東の空高くに。","myth":"ギリシャ神話の一説では、ゼウスが変身した白い牡牛。フェニキアの王女エウロペに近づくため、おとなしい牛のふりをして背に乗せ、そのまま海を渡ってクレタ島へ連れ去りました。","season_name":"冬","archetype":"lover"},{"slug":"auriga","name":"ぎょしゃ座","name_en":"Auriga","archetype_note":"不自由を、工夫と発明で越えていく","visibility":"冬。1月ごろの夜8時ごろ、頭の真上近くに見えます。","myth":"ギリシャ神話の一説では、アテナイの王エリクトニオス。足が不自由だったため、4頭の馬が引く戦車を発明し、自在に駆け回りました。ゼウスはその知恵をたたえ、星座にしたといいます。胸に抱くヤギは、幼いゼウスに乳を与えて育てたヤギ、アマルテイアとされています。","season_name":"冬","archetype":"creator"},{"slug":"gemini","name":"ふたご座","name_en":"Gemini","archetype_note":"自分のものを分け与えてでも、ともにいる","visibility":"冬の終わりから春のはじめ。2月ごろの夜8時ごろ、頭の真上近くに見えます。","myth":"ギリシャ神話の一説では、スパルタの王妃レダの双子の息子。弟ポルックスはゼウスの子で不死、兄カストルは人間の父の子で、死すべき運命でした。カストルが戦いで命を落とすと、ポルックスはゼウスに自分の不死を兄と分け合いたいと願い、2人は天でずっと一緒にいることになりました。","season_name":"冬","archetype":"caregiver"},{"slug":"monoceros","name":"いっかくじゅう座","name_en":"Monoceros","archetype_note":"毒を清め、変える不思議な力","visibility":"冬。2月ごろの夜8時ごろ、南の空に見えます。","myth":"17世紀にヨーロッパで作られた新しい星座で、ギリシャ神話はありません。一角獣（ユニコーン）は中世ヨーロッパの伝説の生き物で、その角には毒を清める力があるとされ、清らかな乙女にだけ心を許すと言い伝えられました。","season_name":"冬","archetype":"magician"}]}</script>
+    <script type="application/json" id="descent-data">{"timing":{"fall_at":7000,"fall":380,"impact":1050,"modal_delay":5000},"archetypes":[{"slug":"innocent","name":"幼子","name_en":"Innocent","description":"幼子は、世界は基本的に安全で、人は信じるに値するという素朴な信頼から出発する元型。英雄の旅の始まりにあたり、守られた楽園のような安心感のなかで、周りの人や権威を疑わずに受け入れる。困難に出会うと、問題そのものを見ないようにしたり、誰かが救ってくれるのを待ったりしがちで、何より見捨てられることを恐れる。影の面では、都合の悪い現実を否認して目をそらし、自分も周りも危険にさらしてしまう。けれども裏切りや幻滅を経てもなお信頼を手放さないとき、幼子は成熟していく。傷つくことを知ったうえで世界と人を信じる「素朴でない信頼」に至れば、その楽観と誠実さは、周りの人の心をも支える力になる。信頼に値するものを見分け、誠実であり続けることが、この元型の課題である。","gift":"信頼、楽観","goal":"安全な場所にとどまる","color":"#ffe9a8","glyph":"幼","constellations":["ursa-minor","virgo","piscis-austrinus"]},{"slug":"orphan","name":"孤児","name_en":"Orphan","description":"孤児は、楽園を失ったところから旅を始める元型。見捨てられる、裏切られる、信じていたものに幻滅するといった経験によって目覚め、世界は思っていたほど安全ではないと知る。はじめは無力感に沈み、自分を問題の犠牲者として感じやすく、誰かに利用され搾取されることを恐れる。影の面では、被害者意識によって周りを操ったり、何も信じない皮肉屋になったりする。しかし孤児の課題は、痛みから逃げずに十分に感じきることにある。そうして自分の傷を認めたとき、助けを受け入れ、同じように傷ついた人と手を取り合うことを学ぶ。孤児がもたらすのは、甘い幻想に頼らない現実主義と、互いに助け合う力である。成熟した孤児は、依存から相互扶助へと歩みを進め、他者の苦しみにも手を差し伸べられるようになる。","gift":"現実主義、助け合う力","goal":"失った安全を取り戻す","color":"#9fb4d8","glyph":"孤","constellations":["ursa-major","andromeda","canis-minor"]},{"slug":"warrior","name":"戦士","name_en":"Warrior","description":"戦士は、目標を定め、困難や脅威に正面から立ち向かう元型。挑戦や脅威を前にして目覚め、勝つことを目指し、自分の弱さをさらすことを恐れる。問題に対しては、倒すべき相手として戦いを挑む。その贈り物は勇気と規律であり、境界線を引いて自分や大切な人を守る力でもある。はじめは自分のために戦い、勝つことそのものに夢中になるが、成長するにつれて主義や他者のために戦うようになる。影の面では、勝つためには手段を選ばない冷酷さや、異なる者を敵とみなす頑なさとして現れる。成熟した戦士は、本当に大切なもののためだけに戦うことを知り、暴力に頼らずとも自分の考えをはっきりと主張できるようになる。戦うべきときと引くべきときを見極めることが、この元型の課題である。","gift":"勇気、規律","goal":"勝つこと","color":"#ff6b5b","glyph":"戦","constellations":["hercules","perseus","canis-major","orion"]},{"slug":"caregiver","name":"援助者","name_en":"Caregiver","description":"援助者は、他者を守り、育て、世話をすることに喜びを見いだす元型。誰かの必要や自分が担う責任に気づいたときに目覚め、人を助けることを目指す。問題に出会うと、問題そのものや、それに傷ついた人の世話をしようとし、自分が利己的になることを恐れる。贈り物は思いやりと寛大さである。はじめは自分を犠牲にしてまで尽くしがちだが、やがて自分の世話と他者の世話の釣り合いをとることを学ぶ。影の面では、自己犠牲を誇る殉教者になったり、過干渉で相手の成長を妨げたり、罪悪感で人を縛ったりする。成熟した援助者は、自分を失うことなく惜しみなく与え、相手が自分の足で立てるよう支えることができる。自分も他人も損なわずに与えることが、この元型の課題である。","gift":"思いやり、寛大さ","goal":"人を助けること","color":"#7fe0b0","glyph":"援","constellations":["cancer","delphinus","aquarius","gemini"]},{"slug":"seeker","name":"探求者","name_en":"Seeker","description":"探求者は、今いる場所に満たされず、よりよい生き方を求めて旅に出る元型。疎外感や空虚さ、何かが足りないという感覚によって目覚め、周りに合わせるうちに自分を見失うことを恐れる。問題に対しては、そこから離れ、新しい場所へ向かうことで応える。贈り物は自立と志であり、まだ見ぬものへ向かって踏み出す勇気である。はじめはあちこちを探し回ってさまようが、やがて自分の道や天職を見つけ、さらに自分を超えるものを求める精神的な探求へと深まっていく。影の面では、完璧を求めるあまり何にも身を落ち着けられず、どこにいても満足できない姿として現れる。一つの答えにとどまらず問い続ける姿勢は、周りにも新しい地平を示す。深いところにある本当の自分に忠実であることが、この元型の課題である。","gift":"自立、志","goal":"よりよい生き方を探す","color":"#5fd0ff","glyph":"探","constellations":["bootes","cygnus","sagittarius"]},{"slug":"destroyer","name":"破壊者","name_en":"Destroyer","description":"破壊者は、喪失や苦しみ、終わりを通して人を変容させる元型。痛みや悲劇によって目覚め、停滞したまま、あるいは何も生まないまま消えてしまうことを恐れる。問題に対しては、それに自分を壊させ、古い自分が崩れることを受け入れる。はじめは喪失に混乱し、嘆くばかりだが、やがて死や別れを人生の一部として受け入れるようになる。その贈り物は、自分の限界を知る謙虚さと、起きたことをそのまま受け止める受容である。影の面では、自己破壊や依存症、あるいは他者を傷つけ壊すことへと向かう。成熟した破壊者は、役目を終えたものを自ら手放し、そこに新しい生命や道を開く。手放すことを学ぶことが、この元型の課題であり、変容と成長はその先にある。","gift":"謙虚さ、受容","goal":"変容し、成長すること","color":"#c06bff","glyph":"破","constellations":["leo","lupus","scorpius","cetus"]},{"slug":"lover","name":"求愛者","name_en":"Lover","description":"求愛者は、人や物事、場所、仕事などへの愛と情熱によって生きる元型。ときめきや強く惹かれる心によって目覚め、愛するものと一体になる至福を求め、愛を失いつながりが切れることを恐れる。問題に対してさえ愛をもって向き合い、関わり続けようとする。贈り物は情熱と、何かに深くコミットし続ける力である。はじめは自分の好きなものに素直に従い、やがて特定の相手と深く結びつく関係を築く。影の面では、誘惑や執着、嫉妬、恋愛への依存として現れ、相手や自分を縛ってしまう。成熟した求愛者は、分け隔てのない愛を知り、自分自身をも愛せるようになる。求愛者の愛は、人と人、人と世界とをつなぎ、共同体に温かさをもたらす。自分が本当に愛するものに従うことが、この元型の課題である。","gift":"情熱、関わり続ける力（コミットメント）","goal":"至福、一体になること","color":"#ff8fc0","glyph":"求","constellations":["lyra","pisces","taurus"]},{"slug":"creator","name":"創造者","name_en":"Creator","description":"創造者は、自分の内にあるものを形にし、自分らしい作品や人生を生み出す元型。空想やひらめき、想像のきざしによって目覚め、本物でないもの、借り物の生き方をすることを恐れる。問題に対しては、それを自分の一部として引き受け、創造の素材に変えていく。贈り物は個性と天職である。はじめはひらめきに心を開くところから始まり、やがて自分が本当に望むものを知り、ついには望む人生を大きな流れとともに創り出すようになる。影の面では、作り続けずにはいられない強迫や、仕事中毒として現れ、作ることが自分を追い詰めてしまう。創造者にとって、人生そのものが一つの作品であり、日々の選択がそれを形づくっていく。自分自身を創り、同時にありのままの自分を受け入れることが、この元型の課題である。","gift":"個性、天職","goal":"自分らしいものを生み出す","color":"#ffb35c","glyph":"創","constellations":["pegasus","auriga"]},{"slug":"ruler","name":"統治者","name_en":"Ruler","description":"統治者は、混乱の中に秩序をもたらし、自分の領域に責任を持つ元型。資源や調和、秩序が足りない状況によって目覚め、混沌を何より恐れる。問題に対しては、それを建設的に活かす道を探し、仕組みを整えて解決しようとする。贈り物は責任感と統率力である。はじめは自分の人生の状態に責任を持つことから始まり、やがて力をつけて周りの仕組みを整え、ついには持てるものを共同体のために活かす賢明な統治へと至る。影の面では、思い通りにならないものを抑えつける暴君や、支配そのものを求める欲として現れる。優れた統治者は、すべてを自分で抱え込まず、人それぞれの力が活きる場を整える。自分の人生に全責任を持ち、その力を周りの繁栄のために使うことが、この元型の課題である。","gift":"責任感、統率力","goal":"秩序","color":"#f2d27a","glyph":"統","constellations":["aquila","cassiopeia","cepheus"]},{"slug":"magician","name":"魔術師","name_en":"Magician","description":"魔術師は、意識や見方を変えることで現実そのものを変容させる元型。偶然の一致や不思議な体験によって目覚め、変容を目指す。問題に出会うと、それを打ち負かすのではなく、問題そのものを別のものへと変えてしまう。贈り物は、自分が変化を起こせると知る個人の力である。はじめは癒やしや魔法のような瞬間を経験し、やがて自分にも変化を起こす力があると気づき、ついにはすべてのつながりを理解して現実を変えるに至る。一方で、その力を悪用することを恐れ、影の面では人を操る悪い魔法使いとして現れる。魔術師にとって、内面の変化と外の世界の変化は切り離せないものである。自分を宇宙の大きな流れと調和させ、その力を癒やしと変容のために使うことが、この元型の課題である。","gift":"個人の力","goal":"変容","color":"#9d8bff","glyph":"魔","constellations":["aries","monoceros"]},{"slug":"sage","name":"賢者","name_en":"Sage","description":"賢者は、真実を求め、物事を深く理解しようとする元型。混乱や疑い、真実を知りたいという願いによって目覚め、欺かれることや幻想にとらわれることを恐れる。問題に対しては、距離をとって全体を見渡し、それを超えた視点に立とうとする。贈り物は知恵と、何ものにも執着しない自由である。はじめは唯一の正しい答えを求めるが、やがて物事の複雑さを知って相対的に見られるようになり、ついには矛盾をそのまま受け入れる知恵へと至る。影の面では、高みから人を冷たく裁く批評家や、現実から離れた象牙の塔にこもる姿として現れる。成熟した賢者の知恵は、答えを押しつけるのではなく、人が自ら気づくのを助ける。悟りに近づき、物事を深く理解することが、この元型の課題である。","gift":"知恵、執着しないこと","goal":"真実","color":"#c9e6ff","glyph":"賢","constellations":["libra","centaurus"]},{"slug":"fool","name":"道化師","name_en":"Fool","description":"道化師は、遊び心と笑いによって人生を楽しむ元型。退屈や生きている実感のなさによって目覚め、喜びと楽しさを求め、生き生きしていない状態を何より恐れる。問題に対しては、いたずらを仕掛けたり笑い飛ばしたりして、深刻さそのものを崩してしまう。贈り物は喜びと自由である。はじめは人生を遊びとして楽しみ、やがて機知でルールを破り周りを出し抜くようになり、ついにはその瞬間をまるごと生きる「賢い道化」に至る。影の面では、怠惰や享楽、責任から逃げる無責任さとして現れる。王の前でも真実を口にできる道化師は、硬くなった秩序に風穴を開ける。道化師の笑いは、重苦しい場に軽やかさを取り戻させる。流れを信頼して今を生きることが、この元型の課題である。","gift":"喜び、自由","goal":"楽しむこと、喜び","color":"#b6f06a","glyph":"道","constellations":["corvus","capricornus"]}],"constellations":[{"slug":"ursa-major","name":"おおぐま座","name_en":"Ursa Major","archetype_note":"姿を変えられ、居場所を追われる","visibility":"春。4〜5月ごろの夜8〜9時ごろ、北の空高くに見えます。北の空低くなる秋の宵以外は、一年を通して見つけやすい星座です。","myth":"ギリシャ神話の一説では、おおぐま座は月の女神アルテミスに仕えたニンフのカリスト。ゼウスに愛されて息子アルカスを産みましたが、ゼウスの妻ヘラの怒りで熊に変えられ、森をさまよいました。成長したアルカスが、母と知らずに熊を射ようとしたとき、ゼウスが2人を天に上げたといいます。","season_name":"春","archetype":"orphan"},{"slug":"ursa-minor","name":"こぐま座","name_en":"Ursa Minor","archetype_note":"母を知らずに育った子の、まっすぐさ","visibility":"一年中、北の空に見えます。春から夏の宵には、北極星の上に高く昇ります。","myth":"ギリシャ神話の一説では、こぐま座はカリストの息子アルカス。熊になった母と知らずに弓を向けたところを、ゼウスに止められ、母とともに天に上げられました。","season_name":"春","archetype":"innocent"},{"slug":"leo","name":"しし座","name_en":"Leo","archetype_note":"誰にも止められない、圧倒的な暴威","visibility":"春。4月ごろの夜8時ごろ、南の空高くに見えます。","myth":"ギリシャ神話の一説では、ネメアの谷に住み、人々を襲った獅子。その皮は刃物も矢も通しませんでした。英雄ヘラクレスは、十二の功業の最初の試練として、素手で獅子を絞め倒し、その皮を鎧として身にまといました。","season_name":"春","archetype":"destroyer"},{"slug":"virgo","name":"おとめ座","name_en":"Virgo","archetype_note":"人の善意と正義を、最後まで信じ続ける","visibility":"春。5月ごろの夜8〜9時ごろ、南の空に見えます。","myth":"ギリシャ神話の一説では、正義の女神アストライア。人間の心が時代とともに荒れていき、神々が次々と天へ去っても、最後まで地上に残って正義を説き続けました。農業の女神デメテルの娘ペルセポネとする説もあります。","season_name":"春","archetype":"innocent"},{"slug":"libra","name":"てんびん座","name_en":"Libra","archetype_note":"感情に流されず、公正に見極める","visibility":"春の終わりから夏のはじめ。6月ごろの夜8時ごろ、南の空の低めに見えます。","myth":"ギリシャ神話の一説では、正義の女神アストライアが、人々の善悪を量るのに使った天秤。アストライアが天に去ったあと、天秤もそのそばに置かれました。","season_name":"春","archetype":"sage"},{"slug":"corvus","name":"からす座","name_en":"Corvus","archetype_note":"その場しのぎで取り繕う、憎めないずる賢さ","visibility":"春。5月ごろの夜8時ごろ、南の空の低めに見えます。","myth":"ギリシャ神話の一説では、太陽神アポロンの使いの白いカラス。コップを持って泉へ水をくみに行かされましたが、道草をして遅れ、水蛇に邪魔されたと嘘の言い訳をしました。嘘を見抜いたアポロンは、カラスを黒くし、コップ、水蛇とともに天に上げたといいます。","season_name":"春","archetype":"fool"},{"slug":"bootes","name":"うしかい座","name_en":"Boötes","archetype_note":"目指すものを、どこまでも追い続ける","visibility":"春。5〜6月ごろの夜8時ごろ、頭の上近くに見えます。","myth":"アークトゥルスは「熊の番人」という意味。おおぐま座を追いかけるように、北の空を巡る牛飼いの姿とされます。カリストの息子アルカスとする説や、鋤を発明した農夫とする説もあります。","season_name":"春","archetype":"seeker"},{"slug":"cancer","name":"かに座","name_en":"Cancer","archetype_note":"かなわない相手でも、主のために飛び込む","visibility":"春。3月ごろの夜8時ごろ、南の空高くに見えます。","myth":"ギリシャ神話の一説では、英雄ヘラクレスが怪物ヒュドラと戦っていたとき、女神ヘラが加勢に送ったカニ。ヘラクレスの足を挟もうとしましたが、あっけなく踏みつぶされました。ヘラはその働きをたたえ、カニを星座にしたといいます。","season_name":"春","archetype":"caregiver"},{"slug":"centaurus","name":"ケンタウルス座","name_en":"Centaurus","archetype_note":"知恵と技を、次の世代の英雄たちに伝える","visibility":"春。5月ごろの夜9時ごろ、南の地平線近くに、上半身だけが見えます。","myth":"ギリシャ神話の一説では、半人半馬のケンタウロス族でただひとり賢く穏やかだったケイロン。医術や音楽、狩りに通じ、イアソンなど多くの英雄を育てました。ヘラクレスの毒矢を誤って受け、不死の身のため死ねずに苦しみ続けた末、不死を手放して天に上げられたといいます。","season_name":"春","archetype":"sage"},{"slug":"lupus","name":"おおかみ座","name_en":"Lupus","archetype_note":"人の道を外れ、獣になる","visibility":"春の終わりから夏のはじめ。6月ごろの夜8〜9時ごろ、南の地平線近くに見えます。","myth":"古代ギリシャでは名前のない獣とされ、ケンタウルスが槍で突いて祭壇へ捧げようとする姿で描かれました。一説では、アルカディアの王リュカオン。旅人に化けて訪れたゼウスが本当に神なのかを試そうと、人の肉を料理に出したため、怒ったゼウスに狼に変えられたといいます。リュカオンを、おおぐま座のカリストの父とする説もあります。","season_name":"春","archetype":"destroyer"},{"slug":"cygnus","name":"はくちょう座","name_en":"Cygnus","archetype_note":"失ったものを、あきらめずに探し続ける","visibility":"夏から秋のはじめ。8月下旬〜9月ごろの夜8〜9時ごろ、頭の真上近くに見えます。","myth":"ギリシャ神話の一説では、ゼウスがスパルタの王妃レダに近づくために化けた白鳥。別の説では、太陽の馬車を暴走させて川に落ちた親友パエトンの亡骸を探し、何度も川に潜り続けたキュクノス。その姿を哀れんだ神によって白鳥に変えられたといいます。","season_name":"夏","archetype":"seeker"},{"slug":"aquila","name":"わし座","name_en":"Aquila","archetype_note":"神々の王の権威を、空から体現する","visibility":"夏。8〜9月ごろの夜8時ごろ、南の空高くに見えます。","myth":"ギリシャ神話の一説では、神々の王ゼウスの雷を運ぶ鷲。ゼウス自身が鷲に姿を変え、トロイアの美少年ガニュメデスをさらって、オリュンポスへ連れて行ったともいいます。","season_name":"夏","archetype":"ruler"},{"slug":"lyra","name":"こと座","name_en":"Lyra","archetype_note":"愛する人のためなら、死の国へも下りていく","visibility":"夏。8月ごろの夜8〜9時ごろ、頭の真上近くに見えます。","myth":"ギリシャ神話の一説では、竪琴の名手オルフェウスが、太陽神アポロンから贈られた竪琴。毒蛇にかまれて死んだ妻エウリュディケを取り戻すため、オルフェウスは冥界へ下りました。その音色に心を動かされた冥界の王ハデスと妃ペルセポネは、「地上に出るまで振り返らない」という約束で妻を返します。けれどオルフェウスは、出口を目前にして振り返ってしまいました。","season_name":"夏","archetype":"lover"},{"slug":"delphinus","name":"いるか座","name_en":"Delphinus","archetype_note":"誰かと誰かを結び、困った人を背に乗せる","visibility":"夏の終わり。9月ごろの夜8時ごろ、南の空高くに見えます。","myth":"ギリシャ神話の一説では、海神ポセイドンの使いのイルカ。ポセイドンの求婚から逃げて隠れていた海の女神アンフィトリテを見つけ出し、説得して連れ帰りました。別の説では、船乗りに海へ投げ込まれた詩人アリオンを、その歌声に引き寄せられて背に乗せ、救ったイルカです。","season_name":"夏","archetype":"caregiver"},{"slug":"scorpius","name":"さそり座","name_en":"Scorpius","archetype_note":"驕る者を罰する、小さくも致命的な一撃","visibility":"夏。7月ごろの夜8〜9時ごろ、南の空の低めに見えます。","myth":"ギリシャ神話の一説では、オリオンが「地上の獣をすべて狩り尽くす」と豪語したことに怒った大地の女神ガイアが送ったサソリ。その毒針で、巨人の猟師オリオンを倒しました。","season_name":"夏","archetype":"destroyer"},{"slug":"sagittarius","name":"いて座","name_en":"Sagittarius","archetype_note":"遠くの的を見定め、矢を放つ","visibility":"夏。8月ごろの夜8時ごろ、南の空の低いところに見えます。","myth":"上半身が人、下半身が馬のケンタウロスが弓を引く姿で、矢の先は、さそり座の心臓アンタレスに向けられています。賢いケンタウロスのケイロンとする説や、牧神パーンの息子で弓矢を発明したクロトスとする説があります。","season_name":"夏","archetype":"seeker"},{"slug":"hercules","name":"ヘルクレス座","name_en":"Hercules","archetype_note":"罪をつぐなうために、試練に立ち向かい続ける力","visibility":"夏。7月ごろの夜8〜9時ごろ、頭の真上近くに見えます。","myth":"ギリシャ神話の一説では、ヘラクレスはゼウスの子。ゼウスの妻ヘラに憎まれ、狂気を吹き込まれて自分の家族を手にかけてしまいます。その罪をつぐなうため、ネメアの獅子退治や怪物ヒュドラ退治など、十二の功業を成し遂げました。","season_name":"夏","archetype":"warrior"},{"slug":"cassiopeia","name":"カシオペヤ座","name_en":"Cassiopeia","archetype_note":"威厳、誇り、国を預かる責任。","visibility":"秋。11月ごろの夜8〜9時ごろ、北の空高くに見えます。北極星に近いので、本州以北では、一年中、地平線に沈みません。","myth":"ギリシャ神話の一説では、カシオペヤはエチオピアの王妃で、アンドロメダの母。「娘は海のニンフたちより美しい」と自慢したことで海神ポセイドンの怒りを買い、国には怪物が送られ、娘は生贄にされかけました（英雄ペルセウスが救います）。\n王妃は罰として天で椅子に座らされ、北極星のまわりを回りながら、ときに逆さまの姿になるといいます。","season_name":"秋","archetype":"ruler"},{"slug":"cepheus","name":"ケフェウス座","name_en":"Cepheus","archetype_note":"国を預かる責任、王としての決断","visibility":"秋。10月ごろの夜8〜9時ごろ、北の空高くに見えます。北極星に近いので、本州以北では、ほぼ一年中、地平線に沈みません。","myth":"ギリシャ神話の一説では、ケフェウスはエチオピアの王で、カシオペヤの夫、アンドロメダの父。王妃の自慢が海神ポセイドンの怒りを買い、国が怪物に襲われると、神託に従って娘を生贄に差し出すことを受け入れました。","season_name":"秋","archetype":"ruler"},{"slug":"andromeda","name":"アンドロメダ座","name_en":"Andromeda","archetype_note":"親の過ちの代償を負わされる、無力さ","visibility":"秋。11月ごろの夜8〜9時ごろ、頭の真上近くに見えます。","myth":"ギリシャ神話の一説では、アンドロメダはエチオピアの王女。母カシオペヤの自慢が海神ポセイドンの怒りを買い、海の怪物への生贄として、海岸の岩に鎖でつながれました。通りかかった英雄ペルセウスが怪物を倒して救い、のちに彼の妻となります。","season_name":"秋","archetype":"orphan"},{"slug":"pegasus","name":"ペガスス座","name_en":"Pegasus","archetype_note":"蹄のひと蹴りで霊感の泉を湧かせる、自由な翼","visibility":"秋。10月ごろの夜8〜9時ごろ、南の空高く、頭の真上近くに見えます。","myth":"ギリシャ神話の一説では、英雄ペルセウスが怪物メドゥーサの首を切り落としたとき、その血から生まれた翼のある天馬。のちに英雄ベレロフォンが、女神アテナから授かった黄金の手綱でペガススを乗りこなし、怪物退治で活躍します。けれどベレロフォンが思い上がり、神々の住むオリュンポスへ飛ぼうとすると、ゼウスが放ったアブに刺されたペガススは彼を振り落とし、ひとり天へ昇っていきました。","season_name":"秋","archetype":"creator"},{"slug":"perseus","name":"ペルセウス座","name_en":"Perseus","archetype_note":"勇気、試練を越える力、救う意志","visibility":"秋の終わりから冬。12月の夜8時ごろ、北東の空高くに見えます。","myth":"ギリシャ神話の一説では、ペルセウスはゼウスの子。神々から翼のあるサンダル、姿を消す兜、磨かれた盾を借りて、見た者を石に変える怪物メドゥーサを退治しました。その帰り道、岩に鎖でつながれたアンドロメダを見つけ、海の怪物を倒して救い出します。","season_name":"秋","archetype":"warrior"},{"slug":"cetus","name":"くじら座","name_en":"Cetus","archetype_note":"神の怒りを代わりに振るう、圧倒的な力","visibility":"秋。11〜12月の夜、南の空に大きく横たわります。","myth":"ギリシャ神話の一説では、海神ポセイドンが、王妃カシオペヤの自慢への罰としてエチオピアに送った怪物ケートス。生贄のアンドロメダを襲おうとしたところを、英雄ペルセウスにメドゥーサの首を見せられ、石になりました。","season_name":"秋","archetype":"destroyer"},{"slug":"capricornus","name":"やぎ座","name_en":"Capricornus","archetype_note":"慌てぶりで笑いを誘い、それでも生き延びる","visibility":"秋のはじめ。9月ごろの夜8時ごろ、南の空の低いところに見えます。","myth":"ギリシャ神話の一説では、やぎ座は牧神パーンの姿。神々の宴を怪物テュポンが襲ったとき、パーンは慌てて魚に化けて川へ逃げようとしましたが、うまくいかず、上半身はヤギ、下半身は魚という姿になってしまいました。","season_name":"秋","archetype":"fool"},{"slug":"aquarius","name":"みずがめ座","name_en":"Aquarius","archetype_note":"神々に仕え、注ぎ続ける","visibility":"秋。10月ごろの夜8時ごろ、南の空に見えます。","myth":"ギリシャ神話の一説では、みずがめ座はトロイアの美少年ガニュメデス。ゼウスが鷲に姿を変えてさらい、オリュンポスで神々に酒を注ぐ役目を与えました。","season_name":"秋","archetype":"caregiver"},{"slug":"piscis-austrinus","name":"みなみのうお座","name_en":"Piscis Austrinus","archetype_note":"与えられるものを、素直に受け取る","visibility":"秋。10〜11月の夜、南の空の低いところに見えます。本州では、高さは地平線から25度ほどです。","myth":"みずがめ座からこぼれる水を、口を開けて飲む大きな魚とされています。女神を水から救った魚で、うお座の2匹の魚の親だとする説もあります。","season_name":"秋","archetype":"innocent"},{"slug":"pisces","name":"うお座","name_en":"Pisces","archetype_note":"離れないように結び合う、愛と絆","visibility":"秋。11月ごろの夜、ペガスス座の四辺形の南から東にかけて見えます。","myth":"ギリシャ神話の一説では、美の女神アフロディテと息子エロスが、怪物テュポンから逃れるために魚に姿を変えた姿。川に飛び込むとき、はぐれないように互いの体をリボンで結び合いました。","season_name":"秋","archetype":"lover"},{"slug":"aries","name":"おひつじ座","name_en":"Aries","archetype_note":"決まっていた運命を、不思議な力で変える","visibility":"秋の終わりから冬のはじめ。12月ごろの夜8時ごろ、南の空高くに見えます。","myth":"ギリシャ神話の一説では、継母の策略で生贄にされかけた兄妹プリクソスとヘレを背に乗せ、空を飛んで救い出した金毛の羊。妹のヘレは途中で海に落ちてしまい、兄だけが遠いコルキスの地にたどり着きました。羊の金の毛皮は、のちに英雄イアソンたちのアルゴ船の冒険の目的になります。","season_name":"秋","archetype":"magician"},{"slug":"canis-major","name":"おおいぬ座","name_en":"Canis Major","archetype_note":"決して獲物を逃さない、狙ったものを追い続ける力","visibility":"冬。2月ごろの夜8時ごろ、南の空に見えます。1月なら夜9〜10時ごろ、南東から南の空に。","myth":"ギリシャ神話の一説では、オリオンが連れていた猟犬。別の説では、ゼウスがエウロペに贈った、どんな獲物も逃さない猟犬ライラプス。決して捕まらない狐を追い続けたため、終わらない追いかけっこを見かねたゼウスが両者を石に変え、犬だけを天に上げたといいます。","season_name":"冬","archetype":"warrior"},{"slug":"canis-minor","name":"こいぬ座","name_en":"Canis Minor","archetype_note":"主を失い、居場所をなくす","visibility":"冬。2月ごろの夜8時ごろ、南の空の高めに見えます。","myth":"ギリシャ神話の一説では、オリオンのもう一匹の猟犬。別の説では、狩人アクタイオンの猟犬。アクタイオンは女神アルテミスの水浴びを見てしまい、鹿に変えられ、自分の猟犬たちに襲われました。主人を失った犬は、いつまでも主人の帰りを待っていたといいます。","season_name":"冬","archetype":"orphan"},{"slug":"orion","name":"オリオン座","name_en":"Orion","archetype_note":"強さ、狩る力、誇り","visibility":"冬。12月上旬の夜は東の空に。冬が深まると、同じ時刻でも南寄りに見えます。","myth":"ギリシャ神話の一説では、オリオンは海神ポセイドンの子とされる巨人の猟師。オリオンが「地上の獣をすべて狩り尽くす」と豪語したところ、大地の女神ガイアの怒りを買い、ガイアが送った一匹のサソリに刺されて倒されました。","season_name":"冬","archetype":"warrior"},{"slug":"taurus","name":"おうし座","name_en":"Taurus","archetype_note":"恋のためなら、姿を変えることもいとわない情熱","visibility":"冬のはじめ。1月ごろの夜8時ごろ、南の空高くに見えます。12月なら、夜8時ごろ東の空高くに。","myth":"ギリシャ神話の一説では、ゼウスが変身した白い牡牛。フェニキアの王女エウロペに近づくため、おとなしい牛のふりをして背に乗せ、そのまま海を渡ってクレタ島へ連れ去りました。","season_name":"冬","archetype":"lover"},{"slug":"auriga","name":"ぎょしゃ座","name_en":"Auriga","archetype_note":"不自由を、工夫と発明で越えていく","visibility":"冬。1月ごろの夜8時ごろ、頭の真上近くに見えます。","myth":"ギリシャ神話の一説では、アテナイの王エリクトニオス。足が不自由だったため、4頭の馬が引く戦車を発明し、自在に駆け回りました。ゼウスはその知恵をたたえ、星座にしたといいます。胸に抱くヤギは、幼いゼウスに乳を与えて育てたヤギ、アマルテイアとされています。","season_name":"冬","archetype":"creator"},{"slug":"gemini","name":"ふたご座","name_en":"Gemini","archetype_note":"自分のものを分け与えてでも、ともにいる","visibility":"冬の終わりから春のはじめ。2月ごろの夜8時ごろ、頭の真上近くに見えます。","myth":"ギリシャ神話の一説では、スパルタの王妃レダの双子の息子。弟ポルックスはゼウスの子で不死、兄カストルは人間の父の子で、死すべき運命でした。カストルが戦いで命を落とすと、ポルックスはゼウスに自分の不死を兄と分け合いたいと願い、2人は天でずっと一緒にいることになりました。","season_name":"冬","archetype":"caregiver"},{"slug":"monoceros","name":"いっかくじゅう座","name_en":"Monoceros","archetype_note":"毒を清め、変える不思議な力","visibility":"冬。2月ごろの夜8時ごろ、南の空に見えます。","myth":"17世紀にヨーロッパで作られた新しい星座で、ギリシャ神話はありません。一角獣（ユニコーン）は中世ヨーロッパの伝説の生き物で、その角には毒を清める力があるとされ、清らかな乙女にだけ心を許すと言い伝えられました。","season_name":"冬","archetype":"magician"}],"sky":[{"slug":"ursa-major","name":"おおぐま座","name_en":"Ursa Major","season_name":"春","archetype":{"slug":"orphan","name":"孤児","color":"#9fb4d8","glyph":"孤"},"center":[185.99,56.518],"stars":[["Dubhe",165.933,61.75,1.8],["Merak",165.458,56.383,2.4],["Phecda",178.458,53.7,2.4],["Megrez",183.858,57.033,3.3],["Alioth",193.508,55.967,1.8],["Mizar",200.983,54.933,2.2],["Alkaid",206.883,49.317,1.9]],"lines":[["Dubhe","Merak","Phecda","Megrez","Dubhe"],["Megrez","Alioth","Mizar","Alkaid"]]},{"slug":"ursa-minor","name":"こぐま座","name_en":"Ursa Minor","season_name":"春","archetype":{"slug":"innocent","name":"幼子","color":"#ffe9a8","glyph":"幼"},"center":[236.45,80.017],"stars":[["Polaris",37.954,89.267,2.0],["dUMi",263.054,86.583,4.4],["eUMi",251.492,82.033,4.2],["zUMi",236.017,77.8,4.3],["Kochab",222.675,74.15,2.1],["Pherkad",230.183,71.833,3.0],["hUMi",244.375,75.75,5.0]],"lines":[["Polaris","dUMi","eUMi","zUMi","Kochab","Pherkad","hUMi","zUMi"]]},{"slug":"leo","name":"しし座","name_en":"Leo","season_name":"春","archetype":{"slug":"destroyer","name":"破壊者","color":"#c06bff","glyph":"破"},"center":[158.115,19.421],"stars":[["Regulus",152.092,11.967,1.4],["hLeo",151.833,16.767,3.5],["Algieba",154.992,19.833,2.0],["zLeo",154.171,23.417,3.4],["mLeo",148.192,26.0,3.9],["eLeo",146.463,23.767,3.0],["Zosma",168.525,20.517,2.6],["Denebola",177.267,14.567,2.1],["Chertan",168.558,15.433,3.3]],"lines":[["Regulus","hLeo","Algieba","zLeo","mLeo","eLeo"],["Algieba","Zosma","Denebola","Chertan","Regulus"]]},{"slug":"virgo","name":"おとめ座","name_en":"Virgo","season_name":"春","archetype":{"slug":"innocent","name":"幼子","color":"#ffe9a8","glyph":"幼"},"center":[199.086,-1.248],"stars":[["bVir",177.675,1.767,3.6],["hVir",184.975,-0.67,3.9],["gVir",190.417,-1.45,2.7],["dVir",193.9,3.4,3.4],["eVir",195.546,10.967,2.8],["thVir",197.488,-5.533,4.4],["Spica",201.3,-11.167,1.0],["zVir",203.675,-0.6,3.4],["tVir",210.413,1.55,4.3],["iVir",214.004,-6.0,4.1],["mVir",220.767,-5.65,3.9]],"lines":[["bVir","hVir","gVir","dVir","eVir"],["gVir","thVir","Spica"],["dVir","zVir","Spica"],["zVir","tVir"],["Spica","iVir","mVir"]]},{"slug":"libra","name":"てんびん座","name_en":"Libra","season_name":"春","archetype":{"slug":"sage","name":"賢者","color":"#c9e6ff","glyph":"賢"},"center":[230.042,-20.632],"stars":[["sLib",226.017,-25.283,3.3],["aLib",222.721,-16.05,2.7],["bLib",229.25,-9.383,2.6],["gLib",233.883,-14.783,3.9],["uLib",234.254,-28.133,3.6],["tLib",234.667,-29.783,3.7]],"lines":[["sLib","aLib","bLib","gLib","aLib"],["gLib","uLib","tLib"]]},{"slug":"corvus","name":"からす座","name_en":"Corvus","season_name":"春","archetype":{"slug":"fool","name":"道化師","color":"#b6f06a","glyph":"道"},"center":[184.947,-20.984],"stars":[["gCrv",183.95,-17.55,2.6],["dCrv",187.467,-16.517,2.9],["bCrv",188.596,-23.4,2.7],["eCrv",182.529,-22.617,3.0],["aCrv",182.104,-24.733,4.0]],"lines":[["gCrv","dCrv","bCrv","eCrv","gCrv"],["eCrv","aCrv"]]},{"slug":"bootes","name":"うしかい座","name_en":"Boötes","season_name":"春","archetype":{"slug":"seeker","name":"探求者","color":"#5fd0ff","glyph":"探"},"center":[219.026,27.724],"stars":[["Arcturus",213.917,19.183,-0.05],["eBoo",221.246,27.067,2.4],["dBoo",228.875,33.317,3.5],["bBoo",225.488,40.383,3.5],["gBoo",218.021,38.3,3.0],["rBoo",217.958,30.367,3.6],["hBoo",208.671,18.4,2.7],["zBoo",220.287,13.733,3.8]],"lines":[["Arcturus","eBoo","dBoo","bBoo","gBoo","rBoo","Arcturus"],["Arcturus","hBoo"],["Arcturus","zBoo"]]},{"slug":"cancer","name":"かに座","name_en":"Cancer","season_name":"春","archetype":{"slug":"caregiver","name":"援助者","color":"#7fe0b0","glyph":"援"},"center":[130.441,17.91],"stars":[["bCnc",124.129,9.183,3.5],["dCnc",131.171,18.15,3.9],["gCnc",130.821,21.467,4.7],["iCnc",131.675,28.767,4.0],["aCnc",134.621,11.85,4.3]],"lines":[["bCnc","dCnc","gCnc","iCnc"],["dCnc","aCnc"]]},{"slug":"centaurus","name":"ケンタウルス座","name_en":"Centaurus","season_name":"春","archetype":{"slug":"sage","name":"賢者","color":"#c9e6ff","glyph":"賢"},"center":[202.951,-50.815],"stars":[["aCen",219.9,-60.833,-0.27],["bCen",210.954,-60.367,0.6],["eCen",204.971,-53.467,2.3],["zCen",208.883,-47.283,2.6],["hCen",218.875,-42.15,2.3],["gCen",190.379,-48.967,2.2],["dCen",182.092,-50.717,2.6],["lCen",173.946,-63.017,3.1],["thCen",211.671,-36.367,2.1],["iCen",200.15,-36.717,2.8]],"lines":[["aCen","bCen","eCen","zCen","hCen"],["eCen","gCen","dCen","lCen"],["zCen","thCen"],["gCen","iCen"]]},{"slug":"lupus","name":"おおかみ座","name_en":"Lupus","season_name":"春","archetype":{"slug":"destroyer","name":"破壊者","color":"#c06bff","glyph":"破"},"center":[229.978,-44.08],"stars":[["zLup",228.071,-52.1,3.4],["aLup",220.483,-47.383,2.3],["bLup",224.633,-43.133,2.7],["dLup",230.342,-40.65,3.2],["gLup",233.783,-41.167,2.8],["hLup",240.029,-38.4,3.4],["eLup",230.671,-44.683,3.4]],"lines":[["zLup","aLup","bLup","dLup","gLup","hLup"],["gLup","eLup","aLup"]]},{"slug":"cygnus","name":"はくちょう座","name_en":"Cygnus","season_name":"夏","archetype":{"slug":"seeker","name":"探求者","color":"#5fd0ff","glyph":"探"},"center":[304.846,37.164],"stars":[["Deneb",310.358,45.283,1.3],["Sadr",305.558,40.25,2.2],["hCyg",299.075,35.083,3.9],["Albireo",292.679,27.967,3.1],["dCyg",296.242,45.133,2.9],["eCyg",311.554,33.967,2.5],["zCyg",318.233,30.233,3.2]],"lines":[["Deneb","Sadr","hCyg","Albireo"],["dCyg","Sadr","eCyg","zCyg"]]},{"slug":"aquila","name":"わし座","name_en":"Aquila","season_name":"夏","archetype":{"slug":"ruler","name":"統治者","color":"#f2d27a","glyph":"統"},"center":[292.909,6.364],"stars":[["Tarazed",296.567,10.617,2.7],["Altair",297.696,8.867,0.8],["Alshain",298.829,6.4,3.7],["dAql",291.375,3.117,3.4],["lAql",286.562,-4.883,3.4],["zAql",286.354,13.867,3.0]],"lines":[["Tarazed","Altair","Alshain"],["Altair","dAql","lAql"],["dAql","zAql"]]},{"slug":"lyra","name":"こと座","name_en":"Lyra","season_name":"夏","archetype":{"slug":"lover","name":"求愛者","color":"#ff8fc0","glyph":"求"},"center":[282.11,36.514],"stars":[["Vega",279.233,38.783,0.0],["eLyr",281.083,39.667,4.7],["zLyr",281.192,37.6,4.3],["dLyr",283.625,36.9,4.3],["gLyr",284.733,32.683,3.3],["bLyr",282.521,33.367,3.5]],"lines":[["Vega","eLyr"],["Vega","zLyr","dLyr","gLyr","bLyr","zLyr"]]},{"slug":"delphinus","name":"いるか座","name_en":"Delphinus","season_name":"夏","archetype":{"slug":"caregiver","name":"援助者","color":"#7fe0b0","glyph":"援"},"center":[310.018,14.603],"stars":[["aDel",309.908,15.917,3.8],["bDel",309.387,14.6,3.6],["dDel",310.862,15.067,4.4],["gDel",311.663,16.117,3.9],["eDel",308.304,11.3,4.0]],"lines":[["aDel","bDel","dDel","gDel","aDel"],["bDel","eDel"]]},{"slug":"scorpius","name":"さそり座","name_en":"Scorpius","season_name":"夏","archetype":{"slug":"destroyer","name":"破壊者","color":"#c06bff","glyph":"破"},"center":[252.844,-33.914],"stars":[["bSco",241.358,-19.8,2.6],["dSco",240.083,-22.617,2.3],["piSco",239.713,-26.117,2.9],["sSco",245.296,-25.6,2.9],["Antares",247.35,-26.433,1.0],["tSco",248.971,-28.217,2.8],["eSco",252.542,-34.3,2.3],["mSco",252.967,-38.05,3.0],["zSco",253.646,-42.367,3.6],["hSco",258.038,-43.233,3.3],["thSco",264.329,-43.0,1.9],["iSco",266.896,-40.133,3.0],["kSco",265.621,-39.033,2.4],["Shaula",263.4,-37.1,1.6],["uSco",262.692,-37.3,2.7]],"lines":[["bSco","dSco","piSco"],["dSco","sSco","Antares","tSco","eSco","mSco","zSco","hSco","thSco","iSco","kSco","Shaula","uSco"]]},{"slug":"sagittarius","name":"いて座","name_en":"Sagittarius","season_name":"夏","archetype":{"slug":"seeker","name":"探求者","color":"#5fd0ff","glyph":"探"},"center":[279.177,-29.837],"stars":[["gSgr",271.45,-30.417,3.0],["dSgr",275.25,-29.833,2.7],["eSgr",276.042,-34.383,1.8],["lSgr",276.992,-25.417,2.8],["phSgr",281.413,-26.983,3.2],["zSgr",285.654,-29.883,2.6],["sSgr",283.817,-26.3,2.1],["tSgr",286.733,-27.667,3.3],["hSgr",274.408,-36.767,3.1]],"lines":[["gSgr","dSgr","eSgr","gSgr"],["dSgr","lSgr","phSgr","dSgr"],["eSgr","zSgr","phSgr"],["phSgr","sSgr","tSgr","zSgr"],["eSgr","hSgr"]]},{"slug":"hercules","name":"ヘルクレス座","name_en":"Hercules","season_name":"夏","archetype":{"slug":"warrior","name":"戦士","color":"#ff6b5b","glyph":"戦"},"center":[254.311,28.505],"stars":[["zHer",250.321,31.6,2.8],["hHer",250.725,38.917,3.5],["piHer",258.762,36.817,3.2],["eHer",255.071,30.933,3.9],["bHer",247.554,21.483,2.8],["dHer",258.758,24.833,3.1],["Rasalgethi",258.663,14.383,3.1]],"lines":[["zHer","hHer","piHer","eHer","zHer"],["zHer","bHer"],["eHer","dHer","Rasalgethi"]]},{"slug":"cassiopeia","name":"カシオペヤ座","name_en":"Cassiopeia","season_name":"秋","archetype":{"slug":"ruler","name":"統治者","color":"#f2d27a","glyph":"統"},"center":[14.847,60.361],"stars":[["Caph",2.296,59.15,2.3],["Schedar",10.125,56.533,2.2],["gCas",14.175,60.717,2.2],["Ruchbah",21.454,60.233,2.7],["eCas",28.6,63.667,3.4]],"lines":[["Caph","Schedar","gCas","Ruchbah","eCas"]]},{"slug":"cepheus","name":"ケフェウス座","name_en":"Cepheus","season_name":"秋","archetype":{"slug":"ruler","name":"統治者","color":"#f2d27a","glyph":"統"},"center":[332.221,67.448],"stars":[["Alderamin",319.646,62.583,2.5],["bCep",322.167,70.567,3.2],["gCep",354.837,77.633,3.2],["iCep",342.421,66.2,3.5],["zCep",332.713,58.2,3.4]],"lines":[["Alderamin","bCep","gCep","iCep","zCep","Alderamin"]]},{"slug":"andromeda","name":"アンドロメダ座","name_en":"Andromeda","season_name":"秋","archetype":{"slug":"orphan","name":"孤児","color":"#9fb4d8","glyph":"孤"},"center":[14.049,36.563],"stars":[["Alpheratz",2.096,29.083,2.1],["dAnd",9.833,30.867,3.3],["Mirach",17.433,35.617,2.1],["Almach",30.975,42.333,2.1],["mAnd",14.188,38.5,3.9],["nAnd",12.454,41.083,4.5]],"lines":[["Alpheratz","dAnd","Mirach","Almach"],["Mirach","mAnd","nAnd"]]},{"slug":"pegasus","name":"ペガスス座","name_en":"Pegasus","season_name":"秋","archetype":{"slug":"creator","name":"創造者","color":"#ffb35c","glyph":"創"},"center":[344.148,19.167],"stars":[["Markab",346.192,15.2,2.5],["Scheat",345.942,28.083,2.4],["Alpheratz",2.096,29.083,2.1],["Algenib",3.308,15.183,2.8],["zPeg",340.367,10.833,3.4],["thPeg",332.55,6.2,3.5],["Enif",326.046,9.883,2.4],["hPeg",340.75,30.217,2.9],["mPeg",342.5,24.6,3.5]],"lines":[["Markab","Scheat","Alpheratz","Algenib","Markab"],["Markab","zPeg","thPeg","Enif"],["Scheat","hPeg"],["Scheat","mPeg"]]},{"slug":"perseus","name":"ペルセウス座","name_en":"Perseus","season_name":"秋","archetype":{"slug":"warrior","name":"戦士","color":"#ff6b5b","glyph":"戦"},"center":[51.342,44.999],"stars":[["hPer",42.675,55.9,3.8],["gPer",46.2,53.5,2.9],["Mirfak",51.079,49.867,1.8],["dPer",55.729,47.783,3.0],["ePer",59.463,40.017,2.9],["zPer",58.533,31.883,2.9],["Algol",47.042,40.95,2.1],["rPer",46.296,38.833,3.4]],"lines":[["hPer","gPer","Mirfak","dPer","ePer","zPer"],["Mirfak","Algol","rPer"]]},{"slug":"cetus","name":"くじら座","name_en":"Cetus","season_name":"秋","archetype":{"slug":"destroyer","name":"破壊者","color":"#c06bff","glyph":"破"},"center":[30.322,-3.097],"stars":[["Menkar",45.571,4.083,2.5],["lCet",44.929,8.9,4.7],["mCet",41.237,10.117,4.3],["x2Cet",37.042,8.467,4.3],["gCet",40.825,3.233,3.5],["dCet",39.871,0.333,4.1],["Mira",34.837,-2.983,3.5],["zCet",27.867,-10.333,3.7],["tCet",26.017,-15.933,3.5],["Diphda",10.896,-17.983,2.0],["iCet",4.858,-8.817,3.6],["hCet",17.146,-10.183,3.5],["thCet",21.004,-8.183,3.6]],"lines":[["Menkar","lCet","mCet","x2Cet","gCet","Menkar"],["gCet","dCet","Mira","zCet","tCet","Diphda","iCet","hCet","thCet","zCet"]]},{"slug":"capricornus","name":"やぎ座","name_en":"Capricornus","season_name":"秋","archetype":{"slug":"fool","name":"道化師","color":"#b6f06a","glyph":"道"},"center":[315.511,-19.167],"stars":[["a2Cap",304.512,-12.55,3.6],["bCap",305.254,-14.783,3.1],["psCap",311.525,-25.267,4.1],["wCap",312.958,-26.917,4.1],["zCap",321.667,-22.417,3.7],["gCap",325.021,-16.667,3.7],["dCap",326.758,-16.133,2.9],["thCap",316.487,-17.233,4.1]],"lines":[["a2Cap","bCap","psCap","wCap","zCap","gCap","dCap","thCap","a2Cap"]]},{"slug":"aquarius","name":"みずがめ座","name_en":"Aquarius","season_name":"秋","archetype":{"slug":"caregiver","name":"援助者","color":"#7fe0b0","glyph":"援"},"center":[333.539,-4.722],"stars":[["eAqr",311.921,-9.5,3.8],["Sadalsuud",322.892,-5.567,2.9],["Sadalmelik",331.446,-0.317,3.0],["Sadachbia",335.413,-1.383,3.8],["zAqr",337.208,0.0,3.7],["hAqr",338.837,-0.117,4.0],["pAqr",336.321,1.383,4.7],["thAqr",334.208,-7.783,4.2],["lAqr",343.154,-7.583,3.7],["Skat",343.662,-15.817,3.3]],"lines":[["eAqr","Sadalsuud","Sadalmelik","Sadachbia","zAqr","hAqr"],["zAqr","pAqr"],["Sadalmelik","thAqr","lAqr","Skat"]]},{"slug":"piscis-austrinus","name":"みなみのうお座","name_en":"Piscis Austrinus","season_name":"秋","archetype":{"slug":"innocent","name":"幼子","color":"#ffe9a8","glyph":"幼"},"center":[339.361,-31.395],"stars":[["Fomalhaut",344.413,-29.617,1.2],["ePsA",340.163,-27.05,4.2],["dPsA",343.988,-32.533,4.2],["gPsA",343.129,-32.883,4.5],["bPsA",337.875,-32.35,4.3],["iPsA",326.238,-33.033,4.3]],"lines":[["Fomalhaut","ePsA"],["Fomalhaut","dPsA","gPsA","bPsA","iPsA"]]},{"slug":"pisces","name":"うお座","name_en":"Pisces","season_name":"秋","archetype":{"slug":"lover","name":"求愛者","color":"#ff8fc0","glyph":"求"},"center":[10.754,9.089],"stars":[["gPsc",349.292,3.283,3.7],["thPsc",351.992,6.383,4.3],["iPsc",354.987,5.633,4.1],["lPsc",355.512,1.783,4.5],["kPsc",351.733,1.25,4.9],["wPsc",359.829,6.867,4.0],["dPsc",12.171,7.583,4.4],["ePsc",15.738,7.883,4.3],["zPsc",18.438,7.583,5.2],["mPsc",22.546,6.15,4.8],["nPsc",25.358,5.483,4.4],["Alrescha",30.512,2.767,3.8],["oPsc",26.35,9.15,4.3],["hPsc",22.871,15.35,3.6],["phPsc",18.438,24.583,4.7],["tPsc",17.912,30.083,4.5]],"lines":[["gPsc","thPsc","iPsc","lPsc","kPsc","gPsc"],["iPsc","wPsc","dPsc","ePsc","zPsc","mPsc","nPsc","Alrescha"],["Alrescha","oPsc","hPsc","phPsc","tPsc"]]},{"slug":"aries","name":"おひつじ座","name_en":"Aries","season_name":"秋","archetype":{"slug":"magician","name":"魔術師","color":"#9d8bff","glyph":"魔"},"center":[32.695,22.808],"stars":[["41Ari",42.496,27.267,3.6],["Hamal",31.792,23.467,2.0],["Sheratan",28.658,20.8,2.6],["Mesarthim",28.379,19.3,3.9]],"lines":[["41Ari","Hamal","Sheratan","Mesarthim"]]},{"slug":"canis-major","name":"おおいぬ座","name_en":"Canis Major","season_name":"冬","archetype":{"slug":"warrior","name":"戦士","color":"#ff6b5b","glyph":"戦"},"center":[103.773,-23.958],"stars":[["Mirzam",95.675,-17.95,2.0],["Sirius",101.288,-16.717,-1.5],["Wezen",107.096,-26.4,1.8],["Adhara",104.658,-28.967,1.5],["Aludra",111.025,-29.3,2.4]],"lines":[["Mirzam","Sirius","Wezen","Adhara"],["Wezen","Aludra"]]},{"slug":"canis-minor","name":"こいぬ座","name_en":"Canis Minor","season_name":"冬","archetype":{"slug":"orphan","name":"孤児","color":"#9fb4d8","glyph":"孤"},"center":[113.311,6.76],"stars":[["Procyon",114.825,5.233,0.4],["Gomeisa",111.788,8.283,2.9]],"lines":[["Procyon","Gomeisa"]]},{"slug":"orion","name":"オリオン座","name_en":"Orion","season_name":"冬","archetype":{"slug":"warrior","name":"戦士","color":"#ff6b5b","glyph":"戦"},"center":[83.958,0.297],"stars":[["Meissa",83.783,9.933,3.4],["Betelgeuse",88.792,7.4,0.5],["Bellatrix",81.283,6.35,1.6],["Alnitak",85.192,-1.95,1.8],["Saiph",86.938,-9.667,2.1],["Mintaka",83.0,-0.3,2.2],["Rigel",78.633,-8.2,0.1],["Alnilam",84.054,-1.2,1.7]],"lines":[["Meissa","Betelgeuse"],["Meissa","Bellatrix"],["Betelgeuse","Alnitak","Saiph"],["Bellatrix","Mintaka","Rigel"],["Alnitak","Alnilam","Mintaka"]]},{"slug":"taurus","name":"おうし座","name_en":"Taurus","season_name":"冬","archetype":{"slug":"lover","name":"求愛者","color":"#ff8fc0","glyph":"求"},"center":[70.192,18.91],"stars":[["gTau",64.95,15.633,3.6],["dTau",65.733,17.55,3.8],["eTau",67.154,19.183,3.5],["Elnath",81.575,28.6,1.7],["Aldebaran",68.979,16.517,0.9],["zTau",84.413,21.15,3.0],["lTau",60.171,12.483,3.4]],"lines":[["gTau","dTau","eTau","Elnath"],["gTau","Aldebaran","zTau"],["gTau","lTau"]]},{"slug":"auriga","name":"ぎょしゃ座","name_en":"Auriga","season_name":"冬","archetype":{"slug":"creator","name":"創造者","color":"#ffb35c","glyph":"創"},"center":[82.784,38.148],"stars":[["Capella",79.171,46.0,0.1],["Menkalinan",89.883,44.95,1.9],["thAur",89.929,37.217,2.6],["Elnath",81.575,28.6,1.7],["iAur",74.25,33.167,2.7]],"lines":[["Capella","Menkalinan","thAur","Elnath","iAur","Capella"]]},{"slug":"gemini","name":"ふたご座","name_en":"Gemini","season_name":"冬","archetype":{"slug":"caregiver","name":"援助者","color":"#7fe0b0","glyph":"援"},"center":[104.06,24.287],"stars":[["Castor",113.65,31.883,1.6],["eGem",100.983,25.133,3.0],["mGem",95.742,22.517,2.9],["nGem",93.721,22.5,3.3],["Pollux",116.329,28.033,1.1],["dGem",110.029,21.983,3.5],["Alhena",99.429,16.4,1.9]],"lines":[["Castor","eGem","mGem","nGem"],["Pollux","dGem","Alhena"],["Castor","Pollux"]]},{"slug":"monoceros","name":"いっかくじゅう座","name_en":"Monoceros","season_name":"冬","archetype":{"slug":"magician","name":"魔術師","color":"#9d8bff","glyph":"魔"},"center":[101.366,-1.923],"stars":[["gMon",93.713,-6.267,4.0],["bMon",97.204,-7.033,3.7],["dMon",107.967,-0.5,4.1],["aMon",115.312,-9.55,3.9],["13Mon",98.246,7.333,4.5],["eMon",95.942,4.6,4.3]],"lines":[["gMon","bMon","dMon","aMon"],["dMon","13Mon","eMon"]]}]}</script>
 
+    <script>
+// 天球モードの本体。現在地と時刻から星座の地平座標（高さ・方角）を計算し、
+// 端末の傾き（方位センサー）とカメラで、夜空の星座を探して捕捉する。
+//
+// Rails 版（controllers/sky_controller.js）と書き出し版（export.html.erb）の両方で、このファイルをそのまま使う。
+// そのため import / export は使わず、window.DescentSky に入れる。
+//
+//   const app = DescentSky.mount(root, { catalog, shapeHtml(slug), onDescend(slug), onRender() })
+//   app.destroy()   // カメラ・センサー・描画を止める
+//
+// 座標の約束: 地平座標のベクトルは [東, 北, 上]。方位は北を 0° として東回り。
+(() => {
+  "use strict"
+
+  const RAD = Math.PI / 180
+  const POS_KEY = "descent-sky-pos"     // 現在地（このタブの sessionStorage にだけ置く）
+  const DEMO_POS = { lat: 35.681, lon: 139.767, demo: true }   // 位置情報を使わないとき（東京駅）
+  const CAPTURE_DEG = 10                // 画面の中心と星座の中心がこの角度より近づいたら捕捉
+  const RELEASE_DEG = 14                // 捕捉を外す角度（ゆらぎで点滅しないよう少し広く）
+  const FOV_DEG = 62                    // 画面の長い辺に写る角度（スマホの背面カメラの目安）
+  const DIRS = ["北", "北東", "東", "南東", "南", "南西", "西", "北西"]
+
+  // ---------------- 天文計算 ----------------
+  const mod = (a, n) => ((a % n) + n) % n
+
+  // 地方恒星時（度）
+  function siderealDeg(date, lonDeg) {
+    const days = date.getTime() / 86400000 + 2440587.5 - 2451545.0
+    return mod(280.46061837 + 360.98564736629 * days + lonDeg, 360)
+  }
+
+  // 赤経・赤緯 → 高さ・方位（度）
+  function altAz(raDeg, decDeg, latDeg, lstDeg) {
+    const h = (lstDeg - raDeg) * RAD, d = decDeg * RAD, p = latDeg * RAD
+    const alt = Math.asin(Math.sin(d) * Math.sin(p) + Math.cos(d) * Math.cos(p) * Math.cos(h))
+    const az = Math.atan2(-Math.sin(h) * Math.cos(d), Math.sin(d) * Math.cos(p) - Math.cos(d) * Math.sin(p) * Math.cos(h))
+    return { alt: alt / RAD, az: mod(az / RAD, 360) }
+  }
+
+  const vec = (altDeg, azDeg) => {
+    const a = altDeg * RAD, z = azDeg * RAD
+    return [Math.cos(a) * Math.sin(z), Math.cos(a) * Math.cos(z), Math.sin(a)]
+  }
+  const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
+  const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]
+  const norm = (a) => { const l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l] }
+  const mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]
+  const angleDeg = (a, b) => Math.acos(Math.max(-1, Math.min(1, dot(norm(a), norm(b))))) / RAD
+  const dirName = (az) => DIRS[Math.round(az / 45) % 8]
+
+  // 端末の向き（W3C の alpha・beta・gamma）→ カメラの右・上・前（地平座標）
+  function basisFromOrientation(alpha, beta, gamma) {
+    const a = alpha * RAD, b = beta * RAD, g = gamma * RAD
+    const cA = Math.cos(a), sA = Math.sin(a), cB = Math.cos(b), sB = Math.sin(b), cG = Math.cos(g), sG = Math.sin(g)
+    const right = [cA * cG - sA * sB * sG, cG * sA + cA * sB * sG, -cB * sG]   // 端末の x 軸
+    const up = [-cB * sA, cA * cB, sB]                                          // 端末の y 軸（上の辺）
+    const fwd = [-(cG * sA * sB + cA * sG), -(sA * sG - cA * cG * sB), -(cB * cG)]  // 背面（-z 軸）
+    return { right, up, fwd }
+  }
+
+  // 画面の回転（横向き）に合わせて、画面の右・上を決め直す
+  function applyScreenAngle({ right, up, fwd }, angleDeg) {
+    const t = angleDeg * RAD, c = Math.cos(t), s = Math.sin(t)
+    return {
+      right: norm(right.map((v, i) => c * v - s * up[i])),
+      up: norm(right.map((v, i) => s * v + c * up[i])),
+      fwd
+    }
+  }
+
+  // 地平座標のまわりで方位だけ回す（iOS のコンパス補正に使う）
+  function rotateAz(v, deg) {
+    const t = deg * RAD, c = Math.cos(t), s = Math.sin(t)
+    return [v[0] * c + v[1] * s, -v[0] * s + v[1] * c, v[2]]
+  }
+
+  // 高さ・方位を向いたカメラ（指で動かすとき）
+  function basisFromLook(altDeg, azDeg) {
+    const fwd = vec(altDeg, azDeg)
+    const right = norm(cross(fwd, [0, 0, 1]))
+    return { right, up: cross(right, fwd), fwd }
+  }
+
+  // ---------------- 本体 ----------------
+  function mount(root, options) {
+    const { catalog, shapeHtml = () => "", onDescend = () => {}, onRender = () => {} } = options
+    const $ = (sel) => root.querySelector(sel)
+    const screens = [...root.querySelectorAll("[data-sky-screen]")]
+    const statusEl = $("[data-sky-status]")
+    const demoButton = $("[data-sky-action=demo]")
+    const itemsEl = $("[data-sky-items]")
+    const whereEl = $("[data-sky-where]")
+    const video = $(".sky-finder__video")
+    const canvas = $(".sky-finder__canvas")
+    const ctx = canvas.getContext("2d")
+    const finderStatus = $("[data-sky-finder-status]")
+    const targetEl = $("[data-sky-target]")
+
+    const bySlug = new Map(catalog.map((c) => [c.slug, c]))
+    let pos = null, listTimer = null, frame = null, stream = null, target = null
+    let sensor = "none", basis = null, compassDelta = null, absoluteSeen = false, sensorTimer = null
+    let look = { alt: 30, az: 180 }, lookTween = null, captured = false, destroyed = false
+    const listeners = [], finderListeners = []
+    const listen = (list) => (el, type, fn, opts) => { el.addEventListener(type, fn, opts); list.push(() => el.removeEventListener(type, fn, opts)) }
+    const on = listen(listeners)          // 画面があるあいだずっと
+    const onFinder = listen(finderListeners)   // 星座を探す画面のあいだだけ
+    const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[ch])
+
+    const show = (name) => {
+      screens.forEach((s) => { s.hidden = s.dataset.skyScreen !== name })
+      root.dataset.skyState = name
+      document.documentElement.classList.toggle("is-sky-finder", name === "finder")
+    }
+    const setStatus = (text) => { statusEl.textContent = text }
+
+    // ---- 1. 位置情報の許可 ----
+    const requestOrientationPermission = async () => {
+      try {
+        const D = window.DeviceOrientationEvent
+        if (D && typeof D.requestPermission === "function") await D.requestPermission()
+      } catch {}
+    }
+
+    const savePos = (p) => { pos = p; try { sessionStorage.setItem(POS_KEY, JSON.stringify(p)) } catch {} }
+
+    on(root, "click", async (e) => {
+      const action = e.target.closest("[data-sky-action]")?.dataset.skyAction
+      if (action === "locate") {
+        await requestOrientationPermission()   // iOS: タップの中で許可を求める必要がある
+        if (!navigator.geolocation) { setStatus("この端末では位置情報を使えません。"); demoButton.hidden = false; return }
+        setStatus("現在地を確認しています…")
+        navigator.geolocation.getCurrentPosition(
+          (p) => { savePos({ lat: p.coords.latitude, lon: p.coords.longitude }); showList() },
+          () => { setStatus("現在地を取得できませんでした。端末の位置情報の設定と、このページへの許可を確認してください。"); demoButton.hidden = false },
+          { enableHighAccuracy: false, timeout: 15000, maximumAge: 600000 }
+        )
+      } else if (action === "demo") {
+        savePos(DEMO_POS); showList()
+      } else if (action === "relocate") {
+        try { sessionStorage.removeItem(POS_KEY) } catch {}
+        pos = null; setStatus(""); demoButton.hidden = true; stopList(); show("start")
+      } else if (action === "back") {
+        stopFinder(); showList()
+      }
+    })
+
+    // ---- 2. 星座の一覧（地平線の下の星座は選べない） ----
+    const horizonOf = (c, date = new Date()) => {
+      const lst = siderealDeg(date, pos.lon)
+      const center = altAz(c.center[0], c.center[1], pos.lat, lst)
+      const highest = Math.max(...c.stars.map(([, ra, dec]) => altAz(ra, dec, pos.lat, lst).alt))
+      return { ...center, highest, visible: center.alt > 0 }
+    }
+
+    function renderList() {
+      const now = new Date()
+      const rows = catalog.map((c) => ({ c, h: horizonOf(c, now) }))
+        .sort((a, b) => (b.h.visible - a.h.visible) || (b.h.alt - a.h.alt))
+      const time = now.toLocaleTimeString("ja-JP", { hour: "2-digit", minute: "2-digit" })
+      const place = pos.demo ? "東京（位置情報なし）" : `北緯 ${pos.lat.toFixed(1)}°・東経 ${pos.lon.toFixed(1)}°`
+      whereEl.innerHTML = `${esc(place)}　${esc(time)} の空 <button type="button" class="sky-link" data-sky-action="relocate">現在地を取り直す</button>`
+      itemsEl.innerHTML = rows.map(({ c, h }) => {
+        const where = h.visible ? `${dirName(h.az)}の空・高さ ${Math.round(h.alt)}°` : "地平線の下"
+        const inner = `
+          <span class="done-badge">✓ 降臨済み</span>
+          ${shapeHtml(c.slug).replace('class="shape ', 'class="shape sky-card__shape ')}
+          <span class="sky-card__name">${esc(c.name)}</span>
+          <span class="sky-card__arc"><span class="sky-card__glyph">${esc(c.archetype.glyph)}</span>${esc(c.archetype.name)}</span>
+          <span class="sky-card__where">${esc(where)}</span>`
+        return `<li>${h.visible
+          ? `<button type="button" class="sky-card" style="--arc: ${esc(c.archetype.color)}" data-sky-pick="${esc(c.slug)}" data-progress-slug="${esc(c.slug)}">${inner}</button>`
+          : `<span class="sky-card is-disabled" style="--arc: ${esc(c.archetype.color)}" aria-disabled="true" data-progress-slug="${esc(c.slug)}">${inner}</span>`}</li>`
+      }).join("")
+      onRender()
+    }
+    const stopList = () => { clearInterval(listTimer); listTimer = null }
+    function showList() {
+      show("list")
+      renderList()
+      stopList()
+      listTimer = setInterval(renderList, 60000)   // 星は動くので1分ごとに計算し直す
+      window.scrollTo(0, 0)
+    }
+
+    on(itemsEl, "click", (e) => {
+      const slug = e.target.closest("[data-sky-pick]")?.dataset.skyPick
+      if (slug) startFinder(bySlug.get(slug))
+    })
+
+    // ---- 3. 星座を探す（傾きとカメラで捕捉） ----
+    const onOrientation = (e, absolute) => {
+      if (e.alpha == null || e.beta == null || e.gamma == null) return
+      const screenAngle = (screen.orientation && screen.orientation.angle) || window.orientation || 0
+      let b = basisFromOrientation(e.alpha, e.beta, e.gamma)
+      if (!absolute) {
+        // iOS: alpha の向きは決まっていないので、コンパスの値（webkitCompassHeading）で方位を合わせる
+        if (typeof e.webkitCompassHeading !== "number") return
+        const heading = mod(Math.atan2(b.fwd[0], b.fwd[1]) / RAD, 360)
+        if (Math.abs(b.fwd[2]) < 0.9) {
+          let d = mod(e.webkitCompassHeading - heading + 180, 360) - 180
+          compassDelta = compassDelta == null ? d : compassDelta + (mod(d - compassDelta + 180, 360) - 180) * 0.1
+        }
+        if (compassDelta == null) return
+        b = { right: rotateAz(b.right, compassDelta), up: rotateAz(b.up, compassDelta), fwd: rotateAz(b.fwd, compassDelta) }
+      }
+      b = applyScreenAngle(b, screenAngle)
+      basis = basis
+        ? (() => { const fwd = norm(mix(basis.fwd, b.fwd, 0.25)), up0 = norm(mix(basis.up, b.up, 0.25)), right = norm(cross(fwd, up0)); return { right, up: cross(right, fwd), fwd } })()
+        : b
+      if (sensor !== "device") { sensor = "device"; startCamera() }
+    }
+    // Android は北を基準にした値（deviceorientationabsolute）、iOS はコンパスの値つきの deviceorientation を使う
+    const onAbs = (e) => { if (e.alpha != null) absoluteSeen = true; onOrientation(e, true) }
+    const onRel = (e) => { if (!absoluteSeen) onOrientation(e, false) }
+
+    async function startCamera() {
+      if (stream || !navigator.mediaDevices?.getUserMedia) return
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" } }, audio: false })
+        if (destroyed || root.dataset.skyState !== "finder") return stopCamera()
+        video.srcObject = stream
+        await video.play().catch(() => {})
+        root.classList.add("has-camera")
+      } catch {
+        root.classList.remove("has-camera")
+      }
+    }
+    function stopCamera() {
+      stream?.getTracks().forEach((t) => t.stop())
+      stream = null
+      video.srcObject = null
+      root.classList.remove("has-camera")
+    }
+
+    // 指で空を動かす（傾きが使えないとき）
+    let drag = null
+    on(canvas, "pointerdown", (e) => { drag = { x: e.clientX, y: e.clientY, moved: 0 }; canvas.setPointerCapture?.(e.pointerId) })
+    on(canvas, "pointermove", (e) => {
+      if (!drag) return
+      const dx = e.clientX - drag.x, dy = e.clientY - drag.y
+      drag.moved += Math.abs(dx) + Math.abs(dy)
+      drag.x = e.clientX; drag.y = e.clientY
+      if (sensor === "device") return
+      lookTween = null
+      const degPerPx = FOV_DEG / Math.max(canvas.clientWidth, canvas.clientHeight)
+      look = { alt: Math.max(-30, Math.min(89, look.alt + dy * degPerPx)), az: mod(look.az - dx * degPerPx, 360) }
+    })
+    on(canvas, "pointerup", () => {
+      const tap = drag && drag.moved < 10
+      drag = null
+      if (tap && captured && target) descend()
+    })
+
+    function descend() {
+      const slug = target.slug
+      stopFinder()
+      onDescend(slug)
+    }
+
+    function startFinder(c) {
+      target = c
+      captured = false
+      basis = null; compassDelta = null; sensor = "none"; absoluteSeen = false
+      stopList()
+      show("finder")
+      targetEl.innerHTML = `<span class="sky-card__glyph" style="--arc: ${esc(c.archetype.color)}">${esc(c.archetype.glyph)}</span>${esc(c.name)}<small>${esc(c.archetype.name)}</small>`
+      root.style.setProperty("--arc", c.archetype.color)
+      requestOrientationPermission()
+      if ("ondeviceorientationabsolute" in window) onFinder(window, "deviceorientationabsolute", onAbs)
+      onFinder(window, "deviceorientation", onRel)
+      finderStatus.textContent = "方位を確認しています…"
+      // センサーの値が来なければ、指で動かす方式にして星座の方へ空を回す
+      sensorTimer = setTimeout(() => {
+        if (sensor === "device") return
+        sensor = "manual"
+        const h = horizonOf(c)
+        lookTween = { from: { ...look }, to: { alt: Math.max(5, h.alt), az: h.az }, start: performance.now() }
+      }, 1500)
+      resize()
+      onFinder(window, "resize", resize)
+      loop()
+    }
+
+    function stopFinder() {
+      cancelAnimationFrame(frame); frame = null
+      clearTimeout(sensorTimer)
+      stopCamera()
+      captured = false
+      finderListeners.splice(0).forEach((off) => off())
+      document.documentElement.classList.remove("is-sky-finder")
+    }
+
+    function resize() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2)
+      canvas.width = canvas.clientWidth * dpr
+      canvas.height = canvas.clientHeight * dpr
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+    }
+
+    // ---- 描画 ----
+    function currentBasis(now) {
+      if (sensor === "device" && basis) return basis
+      if (lookTween) {
+        const t = Math.min(1, (now - lookTween.start) / 1200), e = 1 - Math.pow(1 - t, 3)
+        const dAz = mod(lookTween.to.az - lookTween.from.az + 180, 360) - 180
+        look = { alt: lookTween.from.alt + (lookTween.to.alt - lookTween.from.alt) * e, az: mod(lookTween.from.az + dAz * e, 360) }
+        if (t >= 1) lookTween = null
+      }
+      return basisFromLook(look.alt, look.az)
+    }
+
+    function loop() {
+      frame = requestAnimationFrame(loop)
+      const now = performance.now()
+      const W = canvas.clientWidth, H = canvas.clientHeight
+      const cam = currentBasis(now)
+      const F = (Math.max(W, H) / 2) / Math.tan((FOV_DEG / 2) * RAD)
+      const cx = W / 2, cy = H / 2
+      const project = (v) => {
+        const z = dot(v, cam.fwd)
+        if (z <= 0.05) return null
+        return [cx + F * dot(v, cam.right) / z, cy - F * dot(v, cam.up) / z]
+      }
+
+      const date = new Date()
+      const lst = siderealDeg(date, pos.lon)
+      const hasCamera = root.classList.contains("has-camera")
+      ctx.clearRect(0, 0, W, H)
+      if (!hasCamera) {
+        const g = ctx.createLinearGradient(0, 0, 0, H)
+        g.addColorStop(0, "#050820"); g.addColorStop(1, "#11183f")
+        ctx.fillStyle = g; ctx.fillRect(0, 0, W, H)
+      }
+
+      // 地平線と方角
+      ctx.lineWidth = 1.5
+      ctx.strokeStyle = "rgba(255, 233, 168, .55)"
+      ctx.beginPath()
+      let pen = false
+      for (let az = 0; az <= 360; az += 3) {
+        const p = project(vec(0, az))
+        if (p) { pen ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]); pen = true } else pen = false
+      }
+      ctx.stroke()
+      ctx.fillStyle = "rgba(255, 233, 168, .9)"
+      ctx.font = "600 14px system-ui, sans-serif"
+      ctx.textAlign = "center"
+      ;[["北", 0], ["東", 90], ["南", 180], ["西", 270]].forEach(([label, az]) => {
+        const p = project(vec(2, az)); if (p) ctx.fillText(label, p[0], p[1])
+      })
+
+      // 星座（探している星座は元型の色で明るく、ほかは淡く）
+      const color = target.archetype.color
+      for (const c of catalog) {
+        const isTarget = c === target
+        const pts = new Map(c.stars.map(([name, ra, dec, mag]) => { const h = altAz(ra, dec, pos.lat, lst); return [name, { p: project(vec(h.alt, h.az)), mag }] }))
+        ctx.strokeStyle = isTarget ? color : "rgba(200, 210, 255, .18)"
+        ctx.lineWidth = isTarget ? 2 : 1
+        ctx.shadowColor = isTarget ? color : "transparent"
+        ctx.shadowBlur = isTarget ? (captured ? 18 : 8) : 0
+        ctx.beginPath()
+        for (const line of c.lines) {
+          for (let i = 1; i < line.length; i++) {
+            const a = pts.get(line[i - 1])?.p, b = pts.get(line[i])?.p
+            if (a && b) { ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]) }
+          }
+        }
+        ctx.stroke()
+        ctx.shadowBlur = 0
+        for (const { p, mag } of pts.values()) {
+          if (!p) continue
+          ctx.fillStyle = isTarget ? "#fff" : "rgba(230, 235, 255, .55)"
+          ctx.beginPath(); ctx.arc(p[0], p[1], Math.max(0.8, (isTarget ? 3.6 : 2.4) - 0.5 * mag), 0, Math.PI * 2); ctx.fill()
+        }
+      }
+
+      // 捕捉の判定（画面の中心＝カメラの向きと、星座の中心の角度）
+      const tc = altAz(target.center[0], target.center[1], pos.lat, lst)
+      const tv = vec(tc.alt, tc.az)
+      const off = angleDeg(cam.fwd, tv)
+      captured = captured ? off < RELEASE_DEG : off < CAPTURE_DEG
+      root.classList.toggle("is-captured", captured)
+
+      // 照準
+      const pulse = captured ? 1 + 0.08 * Math.sin(now / 160) : 1
+      ctx.strokeStyle = captured ? color : "rgba(255, 255, 255, .6)"
+      ctx.lineWidth = captured ? 3 : 1.5
+      ctx.beginPath(); ctx.arc(cx, cy, 46 * pulse, 0, Math.PI * 2); ctx.stroke()
+
+      // 星座の方向を示す矢印
+      if (!captured) {
+        const sx = dot(tv, cam.right), sy = dot(tv, cam.up)
+        const ang = Math.atan2(-sy, sx)
+        ctx.save(); ctx.translate(cx, cy); ctx.rotate(ang)
+        ctx.fillStyle = color; ctx.shadowColor = color; ctx.shadowBlur = 10
+        ctx.beginPath(); ctx.moveTo(84, 0); ctx.lineTo(62, -12); ctx.lineTo(62, 12); ctx.closePath(); ctx.fill()
+        ctx.restore()
+      }
+
+      // 状態の文
+      const below = tc.alt < 0
+      let text
+      if (below) text = `${target.name}は地平線の下に沈みました`
+      else if (captured) text = "捕捉！ タッチして元型を降ろす"
+      else if (sensor === "device") text = `矢印の方へスマホを向けよう（あと ${Math.round(off)}°）`
+      else if (sensor === "manual") text = `傾きが使えないため、指で空を動かせます（あと ${Math.round(off)}°）`
+      else text = "方位を確認しています…"
+      if (finderStatus.textContent !== text) finderStatus.textContent = text
+    }
+
+    // ---- はじめの画面 ----
+    try { pos = JSON.parse(sessionStorage.getItem(POS_KEY)) } catch {}
+    if (pos && typeof pos.lat === "number") showList()
+    else { pos = null; show("start") }
+
+    return {
+      destroy() {
+        destroyed = true
+        stopFinder(); stopList()
+        listeners.splice(0).forEach((off) => off())
+      }
+    }
+  }
+
+  window.DescentSky = { mount, siderealDeg, altAz }
+})()
+
+    </script>
     <script>
     (() => {
       "use strict"
@@ -1936,7 +2531,8 @@ a.arc-card:hover, a.arc-card:focus-visible {
             <span class="arc-card__en">${esc(a.name_en)}</span>
             <span class="arc-card__count">${count ? `星座 ${count}` : "星座なし"}</span>`
           return count
-            ? `<li><a class="arc-card" href="#/archetypes/${esc(a.slug)}" style="${arcStyle(a)}">${inner}</a></li>`
+            ? `<li><a class="arc-card" href="#/archetypes/${esc(a.slug)}" style="${arcStyle(a)}" data-progress-slugs="${esc(a.constellations.join(","))}">${inner}
+                <span class="arc-card__progress">✓ 降臨 <span data-progress-count></span></span></a></li>`
             : `<li><span class="arc-card is-disabled" style="${arcStyle(a)}">${inner}</span></li>`
         }).join("")
         return `
@@ -1947,6 +2543,9 @@ a.arc-card:hover, a.arc-card:focus-visible {
             </section>
             ${html("about")}
             <h1 class="descent-heading">元型を選ぶ</h1>
+            <p class="descent-progress" data-progress-slugs="${esc(data.constellations.map((c) => c.slug).join(","))}">
+              これまでに降臨した星座 <span class="descent-progress__count" data-progress-count></span>
+            </p>
             <ul class="arc-grid">${cards}</ul>
           </main>`
       }
@@ -1956,7 +2555,8 @@ a.arc-card:hover, a.arc-card:focus-visible {
         document.title = `${a.name}の星座 | 星座アーキタイプ降臨`
         const cards = a.constellations.map((slug) => constellations.get(slug)).map((c) => `
           <li>
-            <a class="con-card" href="#/constellations/${esc(c.slug)}">
+            <a class="con-card" href="#/constellations/${esc(c.slug)}" data-progress-slug="${esc(c.slug)}">
+              <span class="done-badge">✓ 降臨済み</span>
               ${shape(c.slug).replace('class="shape ', 'class="shape con-card__shape ')}
               <span class="con-card__name">${esc(c.name)}</span>
               <span class="con-card__meta">${esc(c.season_name)}・${esc(c.name_en)}</span>
@@ -1981,16 +2581,18 @@ a.arc-card:hover, a.arc-card:focus-visible {
       }
 
       // ---- 降臨: 星座にタッチすると元型がズドンと降りてくる ----
-      function stagePage(c, a) {
+      function stagePage(c, a, fromSky) {
+        const back = fromSky ? "sky" : `archetypes/${esc(a.slug)}`   // 戻り先（#/ のあと）
         document.title = `${c.name}から${a.name}を降ろす | 星座アーキタイプ降臨`
         const item = (label, text) => text ? `<div><dt>${esc(label)}</dt><dd>${esc(text)}</dd></div>` : ""
         return `
-          <main class="stage" style="${stageStyle(a)}">
+          <main class="stage" style="${stageStyle(a)}" data-slug="${esc(c.slug)}">
             <div class="stage__flash" aria-hidden="true"></div>
             <div class="stage__quake">
               <div class="stage__top">
-                <a class="descent-back" href="#/archetypes/${esc(a.slug)}">← ${esc(a.name)}の星座</a>
+                <a class="descent-back" href="#/${back}">← ${fromSky ? "天球モード" : `${esc(a.name)}の星座`}</a>
                 <h1 class="stage__title">${esc(c.name)}</h1>
+                <span class="done-badge stage__done" data-progress-slug="${esc(c.slug)}">✓ 降臨済み</span>
               </div>
               <button type="button" class="stage__sky" aria-label="${esc(c.name)}にタッチして、${esc(a.name)}を降ろす">
                 ${shape(c.slug)}
@@ -2027,13 +2629,34 @@ a.arc-card:hover, a.arc-card:focus-visible {
                 <div class="revelation__actions">
                   <button type="button" class="revelation__button" aria-expanded="false" aria-controls="constellation-detail"
                           data-panel-button data-open-label="星座の神話" data-close-label="神話を閉じる">星座の神話</button>
-                  <a class="revelation__button revelation__button--ghost" href="#/archetypes/${esc(a.slug)}">ほかの星座</a>
+                  <a class="revelation__button revelation__button--ghost" href="#/${back}">ほかの星座</a>
                   <button type="button" class="revelation__button revelation__button--ghost" aria-expanded="false" aria-controls="archetype-detail"
                           data-panel-button data-open-label="元型の解説" data-close-label="解説を閉じる">元型の解説</button>
                 </div>
               </section>
             </div>
           </main>`
+      }
+
+      // ---- 降臨させた星座の記録（Rails 版の progress_controller.js と同じ保存先・同じ data 属性） ----
+      const PROGRESS_KEY = "descent-done"
+      const doneSet = () => { try { return new Set(JSON.parse(localStorage.getItem(PROGRESS_KEY)) || []) } catch { return new Set() } }
+      const refreshProgress = () => {
+        const done = doneSet()
+        app.querySelectorAll("[data-progress-slug]").forEach((el) => el.classList.toggle("is-done", done.has(el.dataset.progressSlug)))
+        app.querySelectorAll("[data-progress-slugs]").forEach((el) => {
+          const slugs = el.dataset.progressSlugs.split(",").filter(Boolean)
+          const count = slugs.filter((s) => done.has(s)).length
+          el.classList.toggle("is-started", count > 0)
+          el.classList.toggle("is-done", slugs.length > 0 && count === slugs.length)
+          el.querySelectorAll("[data-progress-count]").forEach((c) => { c.textContent = `${count}/${slugs.length}` })
+        })
+      }
+      const recordProgress = (slug) => {
+        const done = doneSet()
+        done.add(slug)
+        try { localStorage.setItem(PROGRESS_KEY, JSON.stringify([...done])) } catch {}
+        refreshProgress()
       }
 
       // 段階ごとにクラスを付け、動きは CSS に任せる（Rails 版の descent_controller.js と同じ）
@@ -2067,7 +2690,10 @@ a.arc-card:hover, a.arc-card:focus-visible {
 
         const enter = (name) => {
           stage.classList.add(name)
-          if (name === "is-landed") navigator.vibrate?.([60, 40, 120])
+          if (name === "is-landed") {
+            navigator.vibrate?.([60, 40, 120])
+            recordProgress(stage.dataset.slug)
+          }
           if (name === "is-revealed") {
             result.hidden = false
             result.querySelector("button")?.focus({ preventScroll: true })
@@ -2095,23 +2721,54 @@ a.arc-card:hover, a.arc-card:focus-visible {
           showPanel(stage.querySelector(`#${id}`).hidden ? id : null)
         }))
         stage.clearDescent = clear
+
+        // 天球モードで星座にタッチして来たときは、すぐにズドンを始める（その1回だけ）
+        let autostart = null
+        try { autostart = sessionStorage.getItem("descent-autostart"); sessionStorage.removeItem("descent-autostart") } catch {}
+        if (autostart === stage.dataset.slug) summon()
+      }
+
+      // ---- 天球モード（descent_sky.js。Rails 版と同じ本体） ----
+      let skyApp = null
+      function skyPage() {
+        document.title = "天球モード | 星座アーキタイプ降臨"
+        app.innerHTML = html("sky")
+        skyApp = window.DescentSky.mount(app.querySelector("[data-sky-root]"), {
+          catalog: data.sky,
+          shapeHtml: shape,
+          onDescend: (slug) => {
+            try { sessionStorage.setItem("descent-autostart", slug) } catch {}
+            location.hash = `#/constellations/${slug}?from=sky`
+          },
+          onRender: refreshProgress
+        })
       }
 
       // ---- 画面の切り替え（#/ … のハッシュで決める） ----
       function route() {
         clearTimers()
-        const [, kind, slug] = location.hash.match(/^#\/(archetypes|constellations)\/([\w-]+)$/) || []
+        skyApp?.destroy()
+        skyApp = null
+        const [, kind, slug, query] = location.hash.match(/^#\/(archetypes|constellations)\/([\w-]+)(\?.*)?$/) || []
+        const fromSky = query === "?from=sky"
         const archetype = kind === "archetypes" && archetypes.get(slug)
         const constellation = kind === "constellations" && constellations.get(slug)
 
         if (archetype) {
           app.innerHTML = archetypePage(archetype)
         } else if (constellation) {
-          app.innerHTML = stagePage(constellation, archetypes.get(constellation.archetype))
+          app.innerHTML = stagePage(constellation, archetypes.get(constellation.archetype), fromSky)
           setupStage()
+        } else if (location.hash === "#/sky") {
+          skyPage()
         } else {
           app.innerHTML = home()
         }
+        refreshProgress()
+        const mode = location.hash === "#/sky" || fromSky ? "sky" : "archetype"
+        document.querySelectorAll(".mode-switch__item").forEach((a) => {
+          if (a.dataset.mode === mode) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current")
+        })
         window.scrollTo(0, 0)
       }
 
