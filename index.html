@@ -811,7 +811,7 @@ html.is-sky-finder, html.is-sky-finder body { overflow: hidden; }
 
 <script>
   (() => {
-    const KEY = "descent-splash-shown"
+    const KEY = "star_archetype:opening-shown"
     const splash = document.getElementById("descent-splash")
     const intro = document.getElementById("descent-intro")
     let shown = false
@@ -2086,7 +2086,7 @@ html.is-sky-finder, html.is-sky-finder body { overflow: hidden; }
   "use strict"
 
   const RAD = Math.PI / 180
-  const POS_KEY = "descent-sky-pos"     // 現在地（このタブの sessionStorage にだけ置く）
+  const POS_KEY = "star_archetype:sky-pos"     // 現在地（このタブの sessionStorage にだけ置く）
   const DEMO_POS = { lat: 35.681, lon: 139.767, demo: true }   // 位置情報を使わないとき（東京駅）
   const CAPTURE_DEG = 10                // 画面の中心と星座の中心がこの角度より近づいたら捕捉
   const RELEASE_DEG = 14                // 捕捉を外す角度（ゆらぎで点滅しないよう少し広く）
@@ -2611,8 +2611,18 @@ html.is-sky-finder, html.is-sky-finder body { overflow: hidden; }
       }
 
       // ---- 降臨させた星座の記録（Rails 版の progress_controller.js と同じ保存先・同じ data 属性） ----
-      const PROGRESS_KEY = "descent-done"
-      const doneSet = () => { try { return new Set(JSON.parse(localStorage.getItem(PROGRESS_KEY)) || []) } catch { return new Set() } }
+      const PROGRESS_KEY = "star_archetype:done"
+      const OLD_PROGRESS_KEY = "descent-done"   // 以前の名前。残っていれば新しい名前に移す
+      const doneSet = () => {
+        try {
+          const old = localStorage.getItem(OLD_PROGRESS_KEY)
+          if (old != null) {
+            if (localStorage.getItem(PROGRESS_KEY) == null) localStorage.setItem(PROGRESS_KEY, old)
+            localStorage.removeItem(OLD_PROGRESS_KEY)
+          }
+          return new Set(JSON.parse(localStorage.getItem(PROGRESS_KEY)) || [])
+        } catch { return new Set() }
+      }
       const refreshProgress = () => {
         const done = doneSet()
         app.querySelectorAll("[data-progress-slug]").forEach((el) => el.classList.toggle("is-done", done.has(el.dataset.progressSlug)))
@@ -2696,7 +2706,7 @@ html.is-sky-finder, html.is-sky-finder body { overflow: hidden; }
 
         // 天球モードで星座にタッチして来たときは、すぐにズドンを始める（その1回だけ）
         let autostart = null
-        try { autostart = sessionStorage.getItem("descent-autostart"); sessionStorage.removeItem("descent-autostart") } catch {}
+        try { autostart = sessionStorage.getItem("star_archetype:autostart"); sessionStorage.removeItem("star_archetype:autostart") } catch {}
         if (autostart === stage.dataset.slug) summon()
       }
 
@@ -2709,7 +2719,7 @@ html.is-sky-finder, html.is-sky-finder body { overflow: hidden; }
           catalog: data.sky,
           shapeHtml: shape,
           onDescend: (slug) => {
-            try { sessionStorage.setItem("descent-autostart", slug) } catch {}
+            try { sessionStorage.setItem("star_archetype:autostart", slug) } catch {}
             location.hash = `#/constellations/${slug}?from=sky`
           },
           onRender: refreshProgress
